@@ -38,7 +38,8 @@ export function buildEnvMap(renderer) {
  * - Light Mode: realistic clear blue sky with sunlit fluffy multi-octave cumulus clouds
  *   (directional sunlight shading + soft blue-grey undersides + natural horizon scatter).
  */
-export function buildSky() {
+export function buildSky(isMobile = false) {
+  const octaves = isMobile ? 3 : 5;
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -81,7 +82,7 @@ export function buildSky() {
         float v = 0.0;
         float a = 0.52;
         mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < ${octaves}; i++) {
           v += a * noise2(p);
           p = rot * p * 2.04 + vec2(1.7, 9.2);
           a *= 0.49;

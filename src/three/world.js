@@ -25,7 +25,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     powerPreference: 'high-performance',
     alpha: false,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.75 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -44,7 +44,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
   scene.environment = envMap;
   scene.environmentIntensity = 0.9;
 
-  const sky = buildSky();
+  const sky = buildSky(isMobile);
   scene.add(sky);
 
   // Shared materials (crisp 512 textures on both mobile & desktop)

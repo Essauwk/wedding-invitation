@@ -610,6 +610,11 @@ main { position: relative; z-index: 2; }
 
 /* ───────── RESPONSIVE / MOBILE ───────── */
 @media (max-width: 860px) {
+  /* Remove expensive backdrop-filter over live WebGL on mobile for locked 60fps scrolling */
+  .cta, .theme-toggle, .cd-mobile, .story-card, .venue-panel, .final-card, .wish-float {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   .topbar__nav a { display: none; }
   .chapter--hero { height: 185vh; }
   .chapter--countdown { height: 155vh; }

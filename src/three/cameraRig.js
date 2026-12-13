@@ -87,15 +87,22 @@ export function createCameraRig() {
 
   let sections = [];
   function cacheSections() {
-    sections = zones.map((z) => ({ z, el: document.getElementById(z.id) })).filter((x) => x.el);
+    sections = zones
+      .map((z) => {
+        const el = document.getElementById(z.id);
+        return el ? { z, top: el.offsetTop, height: el.offsetHeight } : null;
+      })
+      .filter(Boolean);
   }
   cacheSections();
+  window.addEventListener('resize', cacheSections, { passive: true });
+  window.addEventListener('load', cacheSections, { once: true });
 
   let lastTime = performance.now();
 
   function update(isMobile, reduced) {
     const now = performance.now();
-    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
     if (!sections.length) cacheSections();
     const y = window.scrollY;
@@ -104,33 +111,29 @@ export function createCameraRig() {
     let storyProgress = 0;
     let dayProgress = 0;
 
-    // Find which section is active or transitioning
     let activeIdx = 0;
     let localT = 0;
     for (let i = 0; i < sections.length; i++) {
-      const el = sections[i].el;
-      const top = el.offsetTop;
-      const span = Math.max(1, el.offsetHeight - vh);
-      if (y >= top && y <= top + el.offsetHeight) {
+      const { top, height, z } = sections[i];
+      const span = Math.max(1, height - vh);
+      if (y >= top && y <= top + height) {
         activeIdx = i;
         localT = THREE.MathUtils.clamp((y - top) / span, 0, 1);
-        if (sections[i].z.id === 'story') storyProgress = localT;
-        if (sections[i].z.id === 'day') dayProgress = localT;
+        if (z.id === 'story') storyProgress = localT;
+        if (z.id === 'day') dayProgress = localT;
         break;
-      } else if (y > top + el.offsetHeight) {
+      } else if (y > top + height) {
         activeIdx = i;
         localT = 1;
-        if (sections[i].z.id === 'story') storyProgress = 1;
-        if (sections[i].z.id === 'day') dayProgress = 1;
+        if (z.id === 'story') storyProgress = 1;
+        if (z.id === 'day') dayProgress = 1;
       }
     }
 
     const cur = sections[activeIdx];
     const next = sections[activeIdx + 1];
 
-    // Smoothly blend into the next zone during the last 18% of a section's travel (after sticky release)
-    const elTop = cur.el.offsetTop;
-    const stickyEnd = elTop + Math.max(0, cur.el.offsetHeight - vh);
+    const stickyEnd = cur.top + Math.max(0, cur.height - vh);
     if (next && y > stickyEnd) {
       const blend = THREE.MathUtils.clamp((y - stickyEnd) / vh, 0, 1);
       const ease = blend * blend * (3 - 2 * blend);
@@ -149,7 +152,9 @@ export function createCameraRig() {
       targetPos.y -= smy * 0.2;
     }
 
-    const damp = reduced ? 1 : 1 - Math.exp(-7.5 * dt);
+    // Tighter, zero-lag responsive damping on mobile touch scroll
+    const speed = isMobile ? 14.0 : 8.0;
+    const damp = reduced ? 1 : 1 - Math.exp(-speed * dt);
     curPos.lerp(targetPos, damp);
     curLook.lerp(targetLook, damp);
     return { pos: curPos, look: curLook, storyProgress, dayProgress };
@@ -157,8 +162,10 @@ export function createCameraRig() {
 
   return {
     update,
+    refresh: cacheSections,
     dispose() {
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('resize', cacheSections);
     },
   };
 }

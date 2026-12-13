@@ -20,6 +20,7 @@ import { createWorld } from './three/world.js';
 import { createCameraRig } from './three/cameraRig.js';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -284,6 +285,7 @@ function startIntro() {
         root.classList.remove('is-locked');
         lenis?.start();
         ScrollTrigger.refresh();
+        camRig?.refresh?.();
         gsap.fromTo('.hero-copy', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' });
         gsap.fromTo('#topbar', { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power2.out' });
       }, 0.65);

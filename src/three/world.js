@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { buildEnvMap, buildSky } from './env.js';
-import { marbleTexture, storyArtTexture, loadCover } from './textures.js';
+import { marbleTexture, storyArtTexture, arabicHeroTexture, loadCover } from './textures.js';
 import { loadGlyphFonts, textGeometry } from './glyphs.js';
 import { Flora } from './flora.js';
 import {
@@ -332,27 +332,49 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     mesh.position.y = y;
     return mesh;
   };
-  const ahmedMesh = make3DLine(fonts.script, CONFIG.groom, 1.85, 1.12, 0.045, goldBright);
-  const ampMesh = make3DLine(fonts.script, '&', 1.05, 0.05, 0.035, goldAntique);
-  const lobnaMesh = make3DLine(fonts.script, CONFIG.bride, 1.85, -1.05, 0.045, goldBright);
-  const ruleGeo = new THREE.BoxGeometry(1.1, 0.014, 0.014);
-  const ruleL = new THREE.Mesh(ruleGeo, goldAntique); ruleL.position.set(-1.15, 0.05, 0);
-  const ruleR = new THREE.Mesh(ruleGeo, goldAntique); ruleR.position.set(1.15, 0.05, 0);
-  heroTextGroup.add(ahmedMesh, ampMesh, lobnaMesh, ruleL, ruleR);
+  const heroGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xe6c88a,
+    emissive: 0x32220b,
+    emissiveIntensity: 0.35,
+    metalness: 0.94,
+    roughness: 0.18,
+    envMapIntensity: 1.85,
+  });
+  const heroEnGroup = new THREE.Group();
+  const ahmedMesh = make3DLine(fonts.script, CONFIG.groom, 1.85, 1.12, 0.055, heroGoldMat);
+  const ampMesh = make3DLine(fonts.script, '&', 1.05, 0.05, 0.04, heroGoldMat);
+  const lobnaMesh = make3DLine(fonts.script, CONFIG.bride, 1.85, -1.05, 0.055, heroGoldMat);
+  const ruleGeo = new THREE.BoxGeometry(1.1, 0.016, 0.016);
+  const ruleL = new THREE.Mesh(ruleGeo, heroGoldMat); ruleL.position.set(-1.15, 0.05, 0);
+  const ruleR = new THREE.Mesh(ruleGeo, heroGoldMat); ruleR.position.set(1.15, 0.05, 0);
+  heroEnGroup.add(ahmedMesh, ampMesh, lobnaMesh, ruleL, ruleR);
+
+  // High-res gold calligraphic Arabic nameplate ("أحمد و لبنى") for Arabic mode
+  let arHeroDark = arabicHeroTexture(false);
+  let arHeroLight = arabicHeroTexture(true);
+  const heroArMat = new THREE.MeshBasicMaterial({ map: arHeroDark, transparent: true, depthWrite: false });
+  const heroArMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.65), heroArMat);
+  heroArMesh.visible = false;
+
+  heroTextGroup.add(heroEnGroup, heroArMesh);
   scene.add(heroTextGroup);
 
   // ───────── Scene 03: 3D Countdown Monoliths (z = -28) ─────────
   const countdownGroup = new THREE.Group();
   countdownGroup.position.set(0, 2.3, -28);
   const cdUnits = ['days', 'hours', 'minutes', 'seconds'];
-  const cdLabels = ['DAYS', 'HOURS', 'MINUTES', 'SECONDS'];
+  const cdLabelsEn = ['DAYS', 'HOURS', 'MINUTES', 'SECONDS'];
+  const cdLabelsAr = ['أيام', 'ساعات', 'دقائق', 'ثواني'];
   const cdCanvases = {};
   const cdMeshes = [];
   let currentTheme = 'dark';
+  let currentLang = 'ar';
 
-  const drawCountdownFace = (ctx, val, label) => {
+  const drawCountdownFace = (ctx, val, idx) => {
     const w = 384, h = 512;
     const light = currentTheme === 'light';
+    const ar = currentLang === 'ar';
+    const label = ar ? cdLabelsAr[idx] : cdLabelsEn[idx];
     const g = ctx.createLinearGradient(0, 0, w, h);
     if (light) {
       g.addColorStop(0, '#fbf6ed'); g.addColorStop(0.5, '#f2e8d7'); g.addColorStop(1, '#e8d8be');
@@ -376,17 +398,17 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     ctx.font = '400 154px "Bodoni Moda", Georgia, serif';
     ctx.fillText(val, w / 2, 224);
     ctx.fillStyle = light ? '#7e5c27' : '#c8a464';
-    ctx.font = '500 24px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(label.split('').join(' '), w / 2, 392);
+    ctx.font = ar ? '600 28px "Cairo", sans-serif' : '500 24px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(ar ? label : label.split('').join(' '), w / 2, 392);
   };
 
   cdUnits.forEach((u, i) => {
     const c = document.createElement('canvas'); c.width = 384; c.height = 512;
     const ctx = c.getContext('2d');
-    drawCountdownFace(ctx, '00', cdLabels[i]);
+    drawCountdownFace(ctx, '00', i);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    cdCanvases[u] = { ctx, tex, label: cdLabels[i], last: '' };
+    cdCanvases[u] = { ctx, tex, idx: i, last: '' };
 
     const slab = new THREE.Group();
     const x = (i - 1.5) * 1.92;
@@ -437,17 +459,16 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     ledge.position.set(0, 0.88, 0.05);
     g.add(legL, legR, legB, ledge);
 
-    const darkTex = storyArtTexture(i, false, 800, 1000);
-    const lightTex = storyArtTexture(i, true, 800, 1000);
+    const initialTex = storyArtTexture(i, false, currentLang, 800, 1000);
     let customTex = null;
     if (CONFIG.images.story[i]) {
       customTex = await loadCover(CONFIG.images.story[i], 0.8);
     }
-    const pf = pictureFrame(2.45, 3.15, goldAntique, customTex || darkTex);
+    const pf = pictureFrame(2.45, 3.15, goldAntique, customTex || initialTex);
     pf.position.set(0, 2.55, 0.05);
     g.add(pf);
     scene.add(g);
-    storyFrames.push({ group: g, frame: pf, img: pf.userData.img, cover: pf.userData.cover, darkTex, lightTex, customTex });
+    storyFrames.push({ index: i, group: g, frame: pf, img: pf.userData.img, cover: pf.userData.cover, curTex: initialTex, customTex });
   }
 
   // ───────── Scene 05: The Wedding Day Sculptural Date (z = -88) ─────────
@@ -473,7 +494,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
       const d = cdCanvases[u];
       if (d.last !== map[u]) {
         d.last = map[u];
-        drawCountdownFace(d.ctx, map[u], d.label);
+        drawCountdownFace(d.ctx, map[u], d.idx);
         d.tex.needsUpdate = true;
       }
     }
@@ -489,6 +510,37 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
   }
   resize();
   window.addEventListener('resize', resize);
+
+  function refreshDynamicTextures() {
+    const light = currentTheme === 'light';
+    const ar = currentLang === 'ar';
+    heroEnGroup.visible = !ar;
+    heroArMesh.visible = ar;
+    heroArMat.map = light ? arHeroLight : arHeroDark;
+    heroArMat.needsUpdate = true;
+
+    for (const u of cdUnits) {
+      const d = cdCanvases[u];
+      drawCountdownFace(d.ctx, d.last || '00', d.idx);
+      d.tex.needsUpdate = true;
+    }
+
+    storyFrames.forEach((sf) => {
+      if (!sf.customTex) {
+        sf.curTex?.dispose?.();
+        sf.curTex = storyArtTexture(sf.index, light, currentLang, 800, 1000);
+        sf.img.material.map = sf.curTex;
+        sf.img.material.emissiveMap = sf.curTex;
+        sf.img.material.needsUpdate = true;
+      }
+      sf.cover.material.color.setHex(light ? 0xf2e8d7 : 0x0b0907);
+    });
+  }
+
+  function setLang(lang) {
+    currentLang = lang === 'en' ? 'en' : 'ar';
+    refreshDynamicTextures();
+  }
 
   function setTheme(mode) {
     currentTheme = mode;
@@ -514,6 +566,15 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     goldBright.roughness = light ? 0.28 : 0.18;
     goldBright.emissive.setHex(light ? 0x261504 : 0x32220b);
     goldBright.emissiveIntensity = light ? 0.28 : 0.35;
+
+    // Dedicated high-contrast royal bronze-gold for the 3D hero names in Light Mode
+    // so "Ahmed & Lobna" stands out sharply against the bright blue sky & clouds!
+    heroGoldMat.color.setHex(light ? 0x523107 : 0xebd092);
+    heroGoldMat.metalness = light ? 0.52 : 0.94;
+    heroGoldMat.roughness = light ? 0.32 : 0.18;
+    heroGoldMat.emissive.setHex(light ? 0x241202 : 0x38250b);
+    heroGoldMat.emissiveIntensity = light ? 0.45 : 0.38;
+    heroGoldMat.envMapIntensity = light ? 0.85 : 1.85;
     goldAntique.color.setHex(light ? 0x865d20 : 0xc89f56);
     goldAntique.metalness = light ? 0.76 : 0.94;
 
@@ -523,22 +584,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     beams.forEach((b) => (b.visible = !light));
     if (lights.flameMat) lights.flameMat.uniforms.uFade.value = light ? 0.55 : 1.15;
 
-    for (const u of cdUnits) {
-      const d = cdCanvases[u];
-      drawCountdownFace(d.ctx, d.last || '00', d.label);
-      d.tex.needsUpdate = true;
-    }
-
-    // Switch Story art plates & reveal curtains between Light (ivory linen) & Dark (obsidian)
-    storyFrames.forEach((sf) => {
-      if (!sf.customTex) {
-        const nextTex = light ? sf.lightTex : sf.darkTex;
-        sf.img.material.map = nextTex;
-        sf.img.material.emissiveMap = nextTex;
-        sf.img.material.needsUpdate = true;
-      }
-      sf.cover.material.color.setHex(light ? 0xf2e8d7 : 0x0b0907);
-    });
+    refreshDynamicTextures();
   }
 
   function render(t, storyP, dayP, camPos, camLook) {
@@ -576,6 +622,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     renderer,
     updateCountdown,
     setTheme,
+    setLang,
     render,
     dispose() {
       window.removeEventListener('resize', resize);

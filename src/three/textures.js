@@ -101,13 +101,79 @@ export function petalSprite() {
  *   1 = Twin Interlocking Rings & Botanical Gold Engraving
  *   2 = Royal Roman Numeral & Calligraphic Monogram Crest
  */
-export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
+/** High-res 3D-extruded metallic gold Arabic calligraphy for the Hero Arch ("أحمد و لبنى"). */
+export function arabicHeroTexture(light = false) {
+  const w = 1600, h = 1100;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const gold = ctx.createLinearGradient(0, 120, 0, 960);
+  if (light) {
+    gold.addColorStop(0, '#8f5d14');
+    gold.addColorStop(0.35, '#5e3908');
+    gold.addColorStop(0.68, '#875712');
+    gold.addColorStop(1, '#472905');
+  } else {
+    gold.addColorStop(0, '#fff5d6');
+    gold.addColorStop(0.32, '#eccb82');
+    gold.addColorStop(0.65, '#c29240');
+    gold.addColorStop(1, '#f5d996');
+  }
+  const extrudeCol = light ? '#2c1803' : '#5e3d12';
+  const rimCol = light ? 'rgba(255,248,236,0.55)' : 'rgba(255,246,216,0.45)';
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const draw3DWord = (text, x, y, font) => {
+    ctx.font = font;
+    // Soft ambient shadow behind extrusion for crystal-clear legibility against bright sky
+    ctx.save();
+    ctx.shadowColor = light ? 'rgba(255,250,240,0.95)' : 'rgba(0,0,0,0.72)';
+    ctx.shadowBlur = light ? 26 : 22;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = extrudeCol;
+    ctx.fillText(text, x, y + 12);
+    ctx.restore();
+
+    // True stacked 3D extrusion depth layers
+    ctx.fillStyle = extrudeCol;
+    for (let d = 11; d >= 1; d--) {
+      ctx.fillText(text, x + d * 0.45, y + d * 1.05);
+    }
+    // Front metallic gold face + subtle top highlight stroke
+    ctx.fillStyle = gold;
+    ctx.fillText(text, x, y);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = rimCol;
+    ctx.strokeText(text, x, y);
+  };
+
+  draw3DWord('أحمد', w / 2, 275, '400 280px "Rakkas", "Cairo", cursive');
+
+  // Ornamental gold rules flanking "و"
+  ctx.fillStyle = gold;
+  ctx.fillRect(w / 2 - 360, 545, 225, 5);
+  ctx.fillRect(w / 2 + 135, 545, 225, 5);
+  draw3DWord('و', w / 2, 542, '400 150px "Rakkas", "Cairo", cursive');
+
+  draw3DWord('لبنى', w / 2, 810, '400 280px "Rakkas", "Cairo", cursive');
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, h = 1000) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d');
+  const ar = lang === 'ar';
 
-  // Museum backdrop adapts cleanly to Light Mode (warm ivory linen) & Dark Mode (obsidian velvet)
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 30, w * 0.5, h * 0.5, h * 0.72);
   if (light) {
     bg.addColorStop(0, '#fdfaf4');
@@ -135,7 +201,6 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
   const inkMuted = light ? 'rgba(42,30,16,0.78)' : 'rgba(245,235,221,0.74)';
   const lineSoft = light ? 'rgba(140,98,32,0.34)' : 'rgba(216,183,122,0.32)';
 
-  // Fine museum double border
   ctx.strokeStyle = light ? 'rgba(140,98,32,0.58)' : 'rgba(216,183,122,0.55)';
   ctx.lineWidth = 2;
   ctx.strokeRect(42, 42, w - 84, h - 84);
@@ -147,7 +212,6 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
   const cy = h * 0.44;
 
   if (index === 0) {
-    // ── PLATE 01: A NEW CHAPTER — CLASSIC GOLD INVITATION KEEPSAKE ──
     ctx.strokeStyle = goldGrad;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -175,29 +239,28 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = goldGrad;
-    ctx.font = '400 22px "Bodoni Moda", Georgia, serif';
-    ctx.fillText('CHAPTER 01', cx, 265);
+    ctx.font = ar ? '600 22px "Cairo", sans-serif' : '400 22px "Bodoni Moda", Georgia, serif';
+    ctx.fillText(ar ? 'الفصل 01' : 'CHAPTER 01', cx, 265);
 
     ctx.fillStyle = inkMain;
-    ctx.font = '400 104px Allura, cursive';
-    ctx.fillText('A New Chapter', cx, 415);
+    ctx.font = ar ? '400 94px "Rakkas", cursive' : '400 104px Allura, cursive';
+    ctx.fillText(ar ? 'بداية جديدة' : 'A New Chapter', cx, 415);
 
     ctx.fillStyle = goldGrad;
     ctx.fillRect(cx - 80, 468, 160, 1.5);
 
     ctx.fillStyle = inkMuted;
-    ctx.font = 'italic 400 36px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Celebrating the Union of', cx, 555);
+    ctx.font = ar ? '500 28px "Cairo", sans-serif' : 'italic 400 36px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(ar ? 'نحتفل بزفاف' : 'Celebrating the Union of', cx, 555);
 
     ctx.fillStyle = goldGrad;
-    ctx.font = '400 88px Allura, cursive';
-    ctx.fillText('Ahmed & Lobna', cx, 665);
+    ctx.font = ar ? '400 92px "Rakkas", cursive' : '400 88px Allura, cursive';
+    ctx.fillText(ar ? 'أحمد و لبنى' : 'Ahmed & Lobna', cx, 668);
 
     ctx.fillStyle = inkMuted;
-    ctx.font = '400 24px "Bodoni Moda", Georgia, serif';
-    ctx.fillText('DECEMBER 25, 2026', cx, 755);
+    ctx.font = ar ? '600 24px "Cairo", sans-serif' : '400 24px "Bodoni Moda", Georgia, serif';
+    ctx.fillText(ar ? '25 ديسمبر 2026' : 'DECEMBER 25, 2026', cx, 755);
   } else if (index === 1) {
-    // ── PLATE 02: TWIN INTERLOCKING RINGS & BOTANICAL GOLD LINE ART ──
     ctx.strokeStyle = lineSoft;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -245,13 +308,12 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = goldGrad;
-    ctx.font = '400 78px Allura, cursive';
-    ctx.fillText('Two Hearts, One Promise', cx, h * 0.79);
+    ctx.font = ar ? '400 76px "Rakkas", cursive' : '400 78px Allura, cursive';
+    ctx.fillText(ar ? 'قلبان ووعد واحد' : 'Two Hearts, One Promise', cx, h * 0.79);
     ctx.fillStyle = inkMuted;
-    ctx.font = '400 22px "Bodoni Moda", Georgia, serif';
-    ctx.fillText('A H M E D   &   L O B N A', cx, h * 0.855);
+    ctx.font = ar ? '600 24px "Cairo", sans-serif' : '400 22px "Bodoni Moda", Georgia, serif';
+    ctx.fillText(ar ? 'أحمد و لبنى' : 'A H M E D   &   L O B N A', cx, h * 0.855);
   } else {
-    // ── PLATE 03: ROYAL CREST & CLEAN ENGLISH DATE ──
     ctx.strokeStyle = goldGrad;
     ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(cx, cy, 188, 0, Math.PI * 2); ctx.stroke();
@@ -269,8 +331,8 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = goldGrad;
-    ctx.font = '400 185px Allura, cursive';
-    ctx.fillText('A & L', cx, cy + 8);
+    ctx.font = ar ? '400 110px "Rakkas", cursive' : '400 185px Allura, cursive';
+    ctx.fillText(ar ? 'أحمد و لبنى' : 'A & L', cx, cy + 6);
     ctx.textBaseline = 'alphabetic';
 
     ctx.fillStyle = inkMain;
@@ -281,8 +343,8 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
     ctx.fillRect(cx - 75, h * 0.775, 150, 1.5);
 
     ctx.fillStyle = inkMuted;
-    ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Forever Begins at Tollip', cx, h * 0.84);
+    ctx.font = ar ? '500 26px "Cairo", sans-serif' : 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(ar ? 'الأبدية تبدأ في توليب' : 'Forever Begins at Tollip', cx, h * 0.84);
   }
 
   const t = new THREE.CanvasTexture(c);
@@ -293,7 +355,7 @@ export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
 
 /** Fallback placeholder helper kept for backward compatibility if custom URL fails. */
 export function placeholderTexture(label, w = 800, h = 1000) {
-  return storyArtTexture(0, false, w, h);
+  return storyArtTexture(0, false, 'ar', w, h);
 }
 
 export function loadCover(url, aspect) {

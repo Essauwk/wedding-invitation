@@ -1,7 +1,8 @@
 import gsap from 'gsap';
 import { CONFIG } from '../config.js';
+import { STRINGS } from '../i18n.js';
 
-export function initRSVP({ onOpen, onClose, onWish }) {
+export function initRSVP({ onOpen, onClose, onWish, getLang }) {
   const dlg = document.getElementById('rsvp');
   const form = document.getElementById('rsvpForm');
   const done = document.getElementById('rsvpDone');
@@ -46,13 +47,14 @@ export function initRSVP({ onOpen, onClose, onWish }) {
     const name = (fd.get('name') || '').toString().trim();
     const message = (fd.get('message') || '').toString().trim();
 
+    const t = STRINGS[getLang?.() || 'ar'];
     if (!name) {
-      err.textContent = 'Please enter your name.';
+      err.textContent = t.errName;
       form.elements.name.focus();
       return;
     }
     if (!message) {
-      err.textContent = 'Please write a short wish for Ahmed & Lobna.';
+      err.textContent = t.errMsg;
       form.elements.message.focus();
       return;
     }

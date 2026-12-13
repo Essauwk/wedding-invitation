@@ -1,8 +1,8 @@
 import gsap from 'gsap';
+import { STRINGS } from '../i18n.js';
 
 const STORAGE_KEY = 'ahmed-lobna-wishes-v1';
 
-// Thoughtfully distributed sky slots around the edges so floating wishes never block the center card
 const SLOTS = [
   { x: 6, y: 12, d: 6.2, s: 0.98 },
   { x: 74, y: 14, d: 7.1, s: 1.0 },
@@ -15,10 +15,10 @@ const SLOTS = [
   { x: 58, y: 18, d: 6.4, s: 0.94 },
 ];
 
-export function initWishesSky() {
+export function initWishesSky(getLang) {
   const sky = document.getElementById('wishesSky');
   const countEl = document.getElementById('wishesCount');
-  if (!sky) return { addWish: () => {} };
+  if (!sky) return { addWish: () => {}, refreshText: () => {} };
 
   function load() {
     try {
@@ -39,12 +39,8 @@ export function initWishesSky() {
 
   function updateCount(n) {
     if (!countEl) return;
-    countEl.textContent =
-      n === 0
-        ? 'Be the first to leave a wish floating in the sky'
-        : n === 1
-          ? '1 wish floating in the sky'
-          : `${n} wishes floating in the sky`;
+    const t = STRINGS[getLang?.() || 'ar'];
+    countEl.textContent = n === 0 ? t.wishEmpty : n === 1 ? t.wishOne : t.wishMany(n);
   }
 
   function createBubble(wish, index, animateLaunch = false) {
@@ -92,7 +88,6 @@ export function initWishesSky() {
     current.push(entry);
     save(current);
 
-    // Keep DOM clean if there are many wishes
     while (sky.children.length >= SLOTS.length) {
       sky.firstElementChild?.remove();
     }
@@ -100,5 +95,8 @@ export function initWishesSky() {
     updateCount(current.length);
   }
 
-  return { addWish };
+  return {
+    addWish,
+    refreshText: () => updateCount(load().length),
+  };
 }

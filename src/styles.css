@@ -168,9 +168,12 @@ ul, ol { list-style: none; }
 }
 .theme-toggle:hover { border-color: var(--gold-champagne); color: var(--gold-champagne); transform: translateY(-1px); }
 .theme-toggle__icon { font-size: 0.88rem; line-height: 1; }
-.theme-toggle--intro {
+.intro__controls {
   position: absolute; top: max(1.4rem, env(safe-area-inset-top)); left: 1.8rem; z-index: 5;
+  display: flex; align-items: center; gap: 0.6rem;
 }
+html[dir="rtl"] .intro__controls { left: auto; right: 1.8rem; }
+html[dir="rtl"] .intro__skip { right: auto; left: 1.8rem; }
 .topbar__nav { display: flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.4rem); }
 .topbar__nav a,
 .topbar__rsvp {
@@ -744,3 +747,50 @@ main { position: relative; z-index: 2; }
   border-color: rgba(156, 114, 46, 0.45);
   outline-color: rgba(156, 114, 46, 0.22);
 }
+
+/* ───────── ARABIC / RTL BOLD CALLIGRAPHIC TYPOGRAPHY ───────── */
+html[lang="ar"] {
+  --f-display: 'Cairo', sans-serif;
+  --f-script: 'Rakkas', 'Cairo', cursive;
+  --f-serif: 'Cairo', sans-serif;
+}
+html[lang="ar"] .display-title { font-weight: 600; }
+html[lang="ar"] .hero-copy__invite { font-style: normal; font-weight: 500; }
+html[lang="ar"] .topbar__mono { font-size: clamp(1.75rem, 2.5vw, 2.3rem); letter-spacing: 0; }
+html[lang="ar"] .intro__names { font-size: clamp(3.4rem, 9vw, 5.4rem); line-height: 1.08; }
+html[lang="ar"] .final-card__names { font-size: clamp(3.2rem, 8vw, 5.2rem); line-height: 1.18; }
+html[lang="ar"] .eyebrow,
+html[lang="ar"] .display-title,
+html[lang="ar"] .topbar__nav a,
+html[lang="ar"] .topbar__rsvp,
+html[lang="ar"] .theme-toggle,
+html[lang="ar"] .cta,
+html[lang="ar"] .cta span,
+html[lang="ar"] .intro__date,
+html[lang="ar"] .intro__skip,
+html[lang="ar"] .hero-copy__date,
+html[lang="ar"] .scroll-cue,
+html[lang="ar"] .story-card__no,
+html[lang="ar"] .day-overlay__venue,
+html[lang="ar"] .venue-panel__name,
+html[lang="ar"] .venue-map-badge,
+html[lang="ar"] .venue-crest__sub,
+html[lang="ar"] .colophon,
+html[lang="ar"] .rsvp-card__eyebrow,
+html[lang="ar"] .rsvp-field > span,
+html[lang="ar"] .rsvp-submit,
+html[lang="ar"] .wish-float figcaption,
+html[lang="ar"] .loader__caption {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  padding-left: 0;
+}
+html[lang="ar"] .topbar__mono { font-size: clamp(1.45rem, 2.2vw, 1.9rem); letter-spacing: 0; }
+html[lang="ar"] .intro__names { font-size: clamp(3rem, 8.5vw, 4.8rem); line-height: 1.15; }
+html[lang="ar"] .final-card__names { font-size: clamp(2.8rem, 7vw, 4.8rem); line-height: 1.25; }
+html[lang="ar"] .display-title--left { text-align: right; }
+html[lang="ar"] .story-card { border-left: 0; border-right: 1px solid rgba(216, 183, 122, 0.55); }
+html[lang="ar"][data-theme="light"] .story-card { border-right-color: rgba(156, 114, 46, 0.65); }
+html[lang="ar"] .cta::after { content: '←'; }
+html[lang="ar"] .cta:hover::after { transform: translateX(-4px); }
+html[lang="ar"] .rsvp-card__close { right: auto; left: 1.1rem; }

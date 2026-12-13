@@ -13,9 +13,9 @@
 
   <!-- LOADING SCREEN -->
   <div class="loader" id="loader" aria-live="polite">
-    <div class="loader__mono">A <em>&amp;</em> L</div>
+    <div class="loader__mono" id="loaderMono">A <em>&amp;</em> L</div>
     <div class="loader__track"><i id="loaderBar"></i></div>
-    <p class="loader__caption">Preparing the venue</p>
+    <p class="loader__caption" data-i18n="loaderCaption">جاري تجهيز القاعة</p>
   </div>
 
   <!-- SCENE 01 · EDITORIAL LUXURY SPLIT-CURTAIN ENTRANCE -->
@@ -23,21 +23,26 @@
     <div class="intro__curtain intro__curtain--left" aria-hidden="true"></div>
     <div class="intro__curtain intro__curtain--right" aria-hidden="true"></div>
     <div class="intro__seam" aria-hidden="true"></div>
-    <button class="theme-toggle theme-toggle--intro" type="button" data-theme-toggle aria-label="Switch color mode">
-      <span class="theme-toggle__icon" aria-hidden="true">☀</span>
-      <span class="theme-toggle__label">Light</span>
-    </button>
-    <button class="intro__skip" id="skipBtn" type="button">Skip <span aria-hidden="true">&rarr;</span></button>
+    <div class="intro__controls">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
+        <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+        <span class="theme-toggle__label">نهاري</span>
+      </button>
+      <button class="theme-toggle" type="button" data-lang-toggle aria-label="Switch language">
+        <span data-lang-label>EN</span>
+      </button>
+    </div>
+    <button class="intro__skip" id="skipBtn" type="button"><span data-i18n="skipBtn">تخطي</span> <span aria-hidden="true">&rarr;</span></button>
     <div class="intro__stationery" id="introCard">
-      <p class="eyebrow">You Are Cordially Invited</p>
+      <p class="eyebrow" data-i18n="introEyebrow">يسرّنا دعوتكم لحضور حفل زفاف</p>
       <div class="intro__names">
-        <span>Ahmed</span>
-        <em>&amp;</em>
-        <span>Lobna</span>
+        <span data-i18n="groom">أحمد</span>
+        <em data-i18n="amp">و</em>
+        <span data-i18n="bride">لبنى</span>
       </div>
       <div class="intro__rule" aria-hidden="true"><i></i><b></b><i></i></div>
-      <p class="intro__date">December 25, 2026 · Tollip</p>
-      <button class="cta cta--gold" id="openBtn" type="button"><span>Open Invitation</span></button>
+      <p class="intro__date" data-i18n="introDate">25 ديسمبر 2026 · توليب</p>
+      <button class="cta cta--gold" id="openBtn" type="button"><span data-i18n="openBtn">افتح الدعوة</span></button>
     </div>
   </div>
 
@@ -47,16 +52,19 @@
 
   <!-- MINIMAL ARCHITECTURAL NAVIGATION -->
   <header class="topbar" id="topbar">
-    <a class="topbar__mono" href="#hero" data-goto="#hero" aria-label="Ahmed and Lobna, back to top">A <em>&amp;</em> L</a>
+    <a class="topbar__mono" id="topbarMono" href="#hero" data-goto="#hero" aria-label="Back to top">A <em>&amp;</em> L</a>
     <nav class="topbar__nav" aria-label="Sections">
-      <a href="#countdown" data-goto="#countdown">Countdown</a>
-      <a href="#day" data-goto="#day">The Day</a>
-      <a href="#venue" data-goto="#venue">Venue</a>
+      <a href="#countdown" data-goto="#countdown" data-i18n="navCountdown">العد التنازلي</a>
+      <a href="#day" data-goto="#day" data-i18n="navDay">يوم الزفاف</a>
+      <a href="#venue" data-goto="#venue" data-i18n="navVenue">المكان</a>
+      <button class="theme-toggle" type="button" data-lang-toggle aria-label="Switch language">
+        <span data-lang-label>EN</span>
+      </button>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
         <span class="theme-toggle__icon" aria-hidden="true">☀</span>
-        <span class="theme-toggle__label">Light</span>
+        <span class="theme-toggle__label">نهاري</span>
       </button>
-      <button class="topbar__rsvp" type="button" data-open-rsvp>Leave a Wish</button>
+      <button class="topbar__rsvp" type="button" data-open-rsvp data-i18n="navWish">اترك تهنئة</button>
     </nav>
     <div class="rail" aria-hidden="true"><i id="scrollRail"></i></div>
   </header>
@@ -66,14 +74,14 @@
     <section class="chapter chapter--hero" id="hero" aria-label="Grand Entrance">
       <div class="chapter__pin">
         <div class="hero-copy">
-          <p class="eyebrow hero-copy__kicker">Together With Their Families</p>
-          <p class="hero-copy__invite">Request the Pleasure of Your Company</p>
+          <p class="eyebrow hero-copy__kicker" data-i18n="heroKicker">بمشاركة العائلتين</p>
+          <p class="hero-copy__invite" data-i18n="heroInvite">نتشرف بدعوتكم لمشاركتنا فرحتنا</p>
           <h1 class="sr-only">Ahmed &amp; Lobna</h1>
           <div class="hero-copy__rule" aria-hidden="true"><i></i><b></b><i></i></div>
-          <p class="hero-copy__date">December 25, 2026</p>
+          <p class="hero-copy__date" data-i18n="heroDate">25 ديسمبر 2026</p>
         </div>
         <div class="scroll-cue" id="scrollCue" aria-hidden="true">
-          <span>Scroll to enter</span>
+          <span data-i18n="scrollCue">اسحب للدخول</span>
           <i></i>
         </div>
       </div>
@@ -83,15 +91,14 @@
     <section class="chapter chapter--countdown" id="countdown" aria-labelledby="cdHeading">
       <div class="chapter__pin">
         <div class="cd-header">
-          <p class="eyebrow">25 December 2026</p>
-          <h2 class="display-title js-split" id="cdHeading">The Countdown to Forever</h2>
+          <p class="eyebrow" data-i18n="cdEyebrow">25 ديسمبر 2026</p>
+          <h2 class="display-title" id="cdHeading" data-i18n="cdHeading">العد التنازلي ليوم عمرنا</h2>
         </div>
-        <!-- Accessible live timer & compact mobile readout synchronized with the 3D monoliths -->
         <div class="cd-mobile" role="timer" aria-live="off" aria-label="Time remaining until December 25, 2026">
-          <div><b data-cd="days">00</b><span>Days</span></div>
-          <div><b data-cd="hours">00</b><span>Hours</span></div>
-          <div><b data-cd="minutes">00</b><span>Minutes</span></div>
-          <div><b data-cd="seconds">00</b><span>Seconds</span></div>
+          <div><b data-cd="days">00</b><span data-cd-label="days">أيام</span></div>
+          <div><b data-cd="hours">00</b><span data-cd-label="hours">ساعات</span></div>
+          <div><b data-cd="minutes">00</b><span data-cd-label="minutes">دقائق</span></div>
+          <div><b data-cd="seconds">00</b><span data-cd-label="seconds">ثواني</span></div>
         </div>
       </div>
     </section>
@@ -108,9 +115,9 @@
     <section class="chapter chapter--day" id="day" aria-labelledby="dayHeading">
       <div class="chapter__pin">
         <div class="day-overlay">
-          <p class="eyebrow">Save the Date</p>
+          <p class="eyebrow" data-i18n="dayEyebrow">احفظ التاريخ</p>
           <h2 class="sr-only" id="dayHeading">25 December 2026 — Tollip</h2>
-          <p class="day-overlay__venue">Tollip</p>
+          <p class="day-overlay__venue" data-i18n="dayVenue">توليب</p>
         </div>
       </div>
     </section>
@@ -120,47 +127,47 @@
       <div class="chapter__pin">
         <div class="venue-shell">
           <div class="venue-panel">
-            <p class="eyebrow">The Venue</p>
-            <h2 class="display-title display-title--left js-split" id="venueHeading">Where Our Forever Begins</h2>
-            <p class="venue-panel__name">Tollip</p>
+            <p class="eyebrow" data-i18n="venueEyebrow">مكان الحفل</p>
+            <h2 class="display-title display-title--left" id="venueHeading" data-i18n="venueHeading">حيث تبدأ حكايتنا للأبد</h2>
+            <p class="venue-panel__name" data-i18n="venueName">توليب</p>
             <div class="venue-panel__photo" id="venuePhoto"></div>
-            <p class="venue-panel__addr" id="venueAddr"></p>
-            <p class="venue-panel__meta">December 25, 2026</p>
+            <p class="venue-panel__addr" id="venueAddr" data-i18n="venueAddr"></p>
+            <p class="venue-panel__meta" data-i18n="venueMeta">25 ديسمبر 2026</p>
             <a class="cta cta--gold" id="directionsBtn" href="https://maps.app.goo.gl/BfX5tWNH9GEt5UDR8?g_st=ic" target="_blank" rel="noopener noreferrer">
-              <span>Get Directions</span>
+              <span data-i18n="directions">احصل على الاتجاهات</span>
             </a>
           </div>
           <div class="venue-map-wrap">
             <div class="venue-map-frame" id="venueMapFrame"></div>
             <div class="venue-map-badge" aria-hidden="true">
               <span class="pin-dot"></span>
-              <span>Tollip · Click to open in Google Maps</span>
+              <span data-i18n="mapBadge">توليب · اضغط لفتح خرائط جوجل</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 07 · FINAL INVITATION, FLOATING WISHES SKY & RSVP -->
+    <!-- SCENE 07 · FINAL INVITATION, FLOATING WISHES SKY & WISHES -->
     <section class="chapter chapter--final" id="final" aria-labelledby="finalHeading">
       <div class="chapter__pin">
         <div class="wishes-sky" id="wishesSky" aria-live="polite" aria-label="Floating guest wishes"></div>
         <div class="final-card">
-          <p class="eyebrow">With All Our Love</p>
-          <h2 class="display-title js-split" id="finalHeading">We Would Love to Have You With Us</h2>
-          <p class="final-card__names">Ahmed <em>&amp;</em> Lobna</p>
+          <p class="eyebrow" data-i18n="finalEyebrow">بكل الحب</p>
+          <h2 class="display-title" id="finalHeading" data-i18n="finalHeading">يسعدنا وجودكم معنا في ليلة عمرنا</h2>
+          <p class="final-card__names"><span data-i18n="groom">أحمد</span> <em data-i18n="amp">و</em> <span data-i18n="bride">لبنى</span></p>
           <p class="final-card__date">25.12.2026</p>
           <button class="cta cta--gold" id="rsvpBtn" type="button" data-open-rsvp>
-            <span>Leave a Wish</span>
+            <span data-i18n="finalBtn">اترك تهنئة</span>
           </button>
           <p class="wishes-count" id="wishesCount"></p>
         </div>
         <footer class="colophon">
-          <span>Ahmed &amp; Lobna</span>
+          <span><span data-i18n="groom">أحمد</span> <span data-i18n="amp">و</span> <span data-i18n="bride">لبنى</span></span>
           <i></i>
           <span>25 · 12 · 2026</span>
           <i></i>
-          <span>Tollip</span>
+          <span data-i18n="colophonVenue">توليب</span>
         </footer>
       </div>
     </section>
@@ -171,31 +178,31 @@
     <div class="rsvp-card">
       <button class="rsvp-card__close" type="button" id="rsvpClose" aria-label="Close">&times;</button>
       <form class="rsvp-form" id="rsvpForm" novalidate>
-        <p class="rsvp-card__eyebrow">Leave a Wish</p>
-        <h2 class="rsvp-card__title" id="rsvpTitle">Ahmed <em>&amp;</em> Lobna</h2>
-        <p class="rsvp-card__sub">December 25, 2026 · Tollip</p>
+        <p class="rsvp-card__eyebrow" data-i18n="modalEyebrow">اكتب تهنئة</p>
+        <h2 class="rsvp-card__title" id="rsvpTitle"><span data-i18n="groom">أحمد</span> <em data-i18n="amp">و</em> <span data-i18n="bride">لبنى</span></h2>
+        <p class="rsvp-card__sub" data-i18n="modalSub">25 ديسمبر 2026 · توليب</p>
         <div class="rsvp-card__rule" aria-hidden="true"></div>
 
         <label class="rsvp-field">
-          <span>Your Name</span>
-          <input name="name" type="text" autocomplete="name" placeholder="Write your name" required />
+          <span data-i18n="labelName">اسمك</span>
+          <input name="name" id="wishNameInput" type="text" autocomplete="name" placeholder="اكتب اسمك هنا" required />
         </label>
 
         <label class="rsvp-field">
-          <span>Your Message</span>
-          <textarea name="message" rows="3" maxlength="160" placeholder="Write a warm wish for Ahmed &amp; Lobna…" required></textarea>
+          <span data-i18n="labelMsg">رسالتك لأحمد و لبنى</span>
+          <textarea name="message" id="wishMsgInput" rows="3" maxlength="160" placeholder="اكتب تهنئة جميلة للعروسين…" required></textarea>
         </label>
 
         <p class="rsvp-err" id="rsvpErr" role="alert"></p>
-        <button class="rsvp-submit" type="submit" id="rsvpSubmit">Send Wish</button>
+        <button class="rsvp-submit" type="submit" id="rsvpSubmit" data-i18n="sendBtn">أرسل التهنئة</button>
       </form>
 
       <div class="rsvp-done" id="rsvpDone" hidden>
         <p class="rsvp-card__eyebrow">Thank You</p>
-        <h2 class="rsvp-card__title">Ahmed <em>&amp;</em> Lobna</h2>
+        <h2 class="rsvp-card__title"><span data-i18n="groom">أحمد</span> <em data-i18n="amp">و</em> <span data-i18n="bride">لبنى</span></h2>
         <div class="rsvp-card__rule" aria-hidden="true"></div>
         <p class="rsvp-done__msg" id="rsvpDoneMsg"></p>
-        <button class="rsvp-submit" type="button" id="rsvpDoneClose">Return to Invitation</button>
+        <button class="rsvp-submit" type="button" id="rsvpDoneClose">Close</button>
       </div>
     </div>
   </dialog>

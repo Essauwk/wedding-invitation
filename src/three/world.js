@@ -21,11 +21,11 @@ const PI = Math.PI;
 export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: !isMobile,
+    antialias: true,
     powerPreference: 'high-performance',
     alpha: false,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -47,10 +47,10 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
   const sky = buildSky();
   scene.add(sky);
 
-  // Shared materials (support instant Dark & Light architectural themes)
-  const darkMarbleTex = marbleTexture({ size: isMobile ? 256 : 512, dark: true, seed: 7, tile: true });
+  // Shared materials (crisp 512 textures on both mobile & desktop)
+  const darkMarbleTex = marbleTexture({ size: 512, dark: true, seed: 7, tile: true });
   darkMarbleTex.repeat.set(18, 90);
-  const lightMarbleTex = marbleTexture({ size: isMobile ? 256 : 512, dark: false, seed: 7, tile: true });
+  const lightMarbleTex = marbleTexture({ size: 512, dark: false, seed: 7, tile: true });
   lightMarbleTex.repeat.set(18, 90);
   const stoneTex = marbleTexture({ size: 256, dark: true, seed: 19, tile: false });
   stoneTex.repeat.set(1, 2);
@@ -326,7 +326,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
   const heroTextGroup = new THREE.Group();
   heroTextGroup.position.set(0, 3.8, -1.6);
   const make3DLine = (font, str, scale, y, depth, mat, tracking = 0) => {
-    const { geometry } = textGeometry(font, str, { depth, bevel: depth * 0.18, segs: isMobile ? 4 : 8, centerY: true, tracking });
+    const { geometry } = textGeometry(font, str, { depth, bevel: depth * 0.18, segs: 8, centerY: true, tracking });
     const mesh = new THREE.Mesh(geometry, mat);
     mesh.scale.setScalar(scale);
     mesh.position.y = y;
@@ -385,7 +385,7 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     const ctx = c.getContext('2d');
     drawCountdownFace(ctx, '00', cdLabels[i]);
     const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = isMobile ? 2 : 8;
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     cdCanvases[u] = { ctx, tex, label: cdLabels[i], last: '' };
 
     const slab = new THREE.Group();

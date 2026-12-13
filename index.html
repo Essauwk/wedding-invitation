@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080706" />
+  <meta name="description" content="Ahmed &amp; Lobna — Together with their families, request the pleasure of your company on December 25, 2026 at Tollip." />
+  <title>Ahmed &amp; Lobna — December 25, 2026</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23080706'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23B68A45' stroke-width='1.5'/%3E%3Ctext x='32' y='40' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23D8B77A'%3EA%26L%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to invitation</a>
+
+  <!-- LOADING SCREEN -->
+  <div class="loader" id="loader" aria-live="polite">
+    <div class="loader__mono">A <em>&amp;</em> L</div>
+    <div class="loader__track"><i id="loaderBar"></i></div>
+    <p class="loader__caption">Preparing the venue</p>
+  </div>
+
+  <!-- SCENE 01 · EDITORIAL LUXURY SPLIT-CURTAIN ENTRANCE -->
+  <div class="intro" id="intro" hidden>
+    <div class="intro__curtain intro__curtain--left" aria-hidden="true"></div>
+    <div class="intro__curtain intro__curtain--right" aria-hidden="true"></div>
+    <div class="intro__seam" aria-hidden="true"></div>
+    <button class="theme-toggle theme-toggle--intro" type="button" data-theme-toggle aria-label="Switch color mode">
+      <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+      <span class="theme-toggle__label">Light</span>
+    </button>
+    <button class="intro__skip" id="skipBtn" type="button">Skip <span aria-hidden="true">&rarr;</span></button>
+    <div class="intro__stationery" id="introCard">
+      <p class="eyebrow">You Are Cordially Invited</p>
+      <div class="intro__names">
+        <span>Ahmed</span>
+        <em>&amp;</em>
+        <span>Lobna</span>
+      </div>
+      <div class="intro__rule" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p class="intro__date">December 25, 2026 · Tollip</p>
+      <button class="cta cta--gold" id="openBtn" type="button"><span>Open Invitation</span></button>
+    </div>
+  </div>
+
+  <!-- PERSISTENT 3D ARCHITECTURAL WORLD CANVAS -->
+  <canvas class="world-canvas" id="worldCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- MINIMAL ARCHITECTURAL NAVIGATION -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__mono" href="#hero" data-goto="#hero" aria-label="Ahmed and Lobna, back to top">A <em>&amp;</em> L</a>
+    <nav class="topbar__nav" aria-label="Sections">
+      <a href="#story" data-goto="#story">Our Story</a>
+      <a href="#day" data-goto="#day">The Day</a>
+      <a href="#venue" data-goto="#venue">Venue</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
+        <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+        <span class="theme-toggle__label">Light</span>
+      </button>
+      <button class="topbar__rsvp" type="button" data-open-rsvp>RSVP</button>
+    </nav>
+    <div class="rail" aria-hidden="true"><i id="scrollRail"></i></div>
+  </header>
+
+  <main id="main">
+    <!-- SCENE 02 · THE GRAND ENTRANCE / HERO -->
+    <section class="chapter chapter--hero" id="hero" aria-label="Grand Entrance">
+      <div class="chapter__pin">
+        <div class="hero-copy">
+          <p class="eyebrow hero-copy__kicker">Together With Their Families</p>
+          <p class="hero-copy__invite">Request the Pleasure of Your Company</p>
+          <h1 class="sr-only">Ahmed &amp; Lobna</h1>
+          <div class="hero-copy__rule" aria-hidden="true"><i></i><b></b><i></i></div>
+          <p class="hero-copy__date">December 25, 2026</p>
+        </div>
+        <div class="scroll-cue" id="scrollCue" aria-hidden="true">
+          <span>Scroll to enter</span>
+          <i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 03 · THE COUNTDOWN EXPERIENCE -->
+    <section class="chapter chapter--countdown" id="countdown" aria-labelledby="cdHeading">
+      <div class="chapter__pin">
+        <div class="cd-header">
+          <p class="eyebrow">25 December 2026</p>
+          <h2 class="display-title js-split" id="cdHeading">The Countdown to Forever</h2>
+        </div>
+        <!-- Accessible live timer & compact mobile readout synchronized with the 3D monoliths -->
+        <div class="cd-mobile" role="timer" aria-live="off" aria-label="Time remaining until December 25, 2026">
+          <div><b data-cd="days">00</b><span>Days</span></div>
+          <div><b data-cd="hours">00</b><span>Hours</span></div>
+          <div><b data-cd="minutes">00</b><span>Minutes</span></div>
+          <div><b data-cd="seconds">00</b><span>Seconds</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 04 · OUR STORY (3 GALLERY FRAMES IN 3D) -->
+    <section class="chapter chapter--story" id="story" aria-labelledby="storyHeading">
+      <div class="chapter__pin">
+        <div class="story-header">
+          <p class="eyebrow">Editorial Gallery</p>
+          <h2 class="display-title js-split" id="storyHeading">Our Story</h2>
+        </div>
+        <div class="story-cards" id="storyCards"></div>
+        <ol class="story-progress" id="storyDots" aria-hidden="true"></ol>
+      </div>
+    </section>
+
+    <!-- SCENE 05 · THE WEDDING DAY -->
+    <section class="chapter chapter--day" id="day" aria-labelledby="dayHeading">
+      <div class="chapter__pin">
+        <div class="day-overlay">
+          <p class="eyebrow">Save the Date</p>
+          <h2 class="sr-only" id="dayHeading">25 December 2026 — Tollip</h2>
+          <p class="day-overlay__venue">Tollip</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 06 · THE VENUE & GOOGLE MAPS -->
+    <section class="chapter chapter--venue" id="venue" aria-labelledby="venueHeading">
+      <div class="chapter__pin">
+        <div class="venue-shell">
+          <div class="venue-panel">
+            <p class="eyebrow">The Venue</p>
+            <h2 class="display-title display-title--left js-split" id="venueHeading">Where Our Forever Begins</h2>
+            <p class="venue-panel__name">Tollip</p>
+            <div class="venue-panel__photo" id="venuePhoto"></div>
+            <p class="venue-panel__addr" id="venueAddr"></p>
+            <p class="venue-panel__meta">December 25, 2026</p>
+            <a class="cta cta--gold" id="directionsBtn" href="https://maps.app.goo.gl/BfX5tWNH9GEt5UDR8?g_st=ic" target="_blank" rel="noopener noreferrer">
+              <span>Get Directions</span>
+            </a>
+          </div>
+          <div class="venue-map-wrap">
+            <div class="venue-map-frame" id="venueMapFrame"></div>
+            <div class="venue-map-badge" aria-hidden="true">
+              <span class="pin-dot"></span>
+              <span>Tollip · Click to open in Google Maps</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 07 · FINAL INVITATION, FLOATING WISHES SKY & RSVP -->
+    <section class="chapter chapter--final" id="final" aria-labelledby="finalHeading">
+      <div class="chapter__pin">
+        <div class="wishes-sky" id="wishesSky" aria-live="polite" aria-label="Floating guest wishes"></div>
+        <div class="final-card">
+          <p class="eyebrow">With All Our Love</p>
+          <h2 class="display-title js-split" id="finalHeading">We Would Love to Have You With Us</h2>
+          <p class="final-card__names">Ahmed <em>&amp;</em> Lobna</p>
+          <p class="final-card__date">25.12.2026</p>
+          <button class="cta cta--gold" id="rsvpBtn" type="button" data-open-rsvp>
+            <span>RSVP &amp; Leave a Wish</span>
+          </button>
+          <p class="wishes-count" id="wishesCount"></p>
+        </div>
+        <footer class="colophon">
+          <span>Ahmed &amp; Lobna</span>
+          <i></i>
+          <span>25 · 12 · 2026</span>
+          <i></i>
+          <span>Tollip</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- PHYSICAL INVITATION CARD RSVP MODAL -->
+  <dialog class="rsvp-modal" id="rsvp" aria-labelledby="rsvpTitle">
+    <div class="rsvp-card">
+      <button class="rsvp-card__close" type="button" id="rsvpClose" aria-label="Close RSVP">&times;</button>
+      <form class="rsvp-form" id="rsvpForm" novalidate>
+        <p class="rsvp-card__eyebrow">Kindly Reply</p>
+        <h2 class="rsvp-card__title" id="rsvpTitle">Ahmed <em>&amp;</em> Lobna</h2>
+        <p class="rsvp-card__sub">December 25, 2026 · Tollip</p>
+        <div class="rsvp-card__rule" aria-hidden="true"></div>
+
+        <label class="rsvp-field">
+          <span>Guest Name</span>
+          <input name="name" type="text" autocomplete="name" placeholder="Your full name" required />
+        </label>
+
+        <fieldset class="rsvp-choice">
+          <legend>Attendance Confirmation</legend>
+          <label>
+            <input type="radio" name="attending" value="yes" checked />
+            <span>Joyfully accepts</span>
+          </label>
+          <label>
+            <input type="radio" name="attending" value="no" />
+            <span>Regretfully declines</span>
+          </label>
+        </fieldset>
+
+        <label class="rsvp-field" id="guestsField">
+          <span>Number of Guests</span>
+          <select name="guests">
+            <option value="1">1 Guest</option>
+            <option value="2">2 Guests</option>
+            <option value="3">3 Guests</option>
+            <option value="4">4 Guests</option>
+            <option value="5">5 Guests</option>
+            <option value="6">6 Guests</option>
+          </select>
+        </label>
+
+        <label class="rsvp-field">
+          <span>Your Wish for Ahmed &amp; Lobna <small>(floats in our sky)</small></span>
+          <textarea name="message" rows="2" maxlength="160" placeholder="Write a warm wish for the couple…"></textarea>
+        </label>
+
+        <p class="rsvp-err" id="rsvpErr" role="alert"></p>
+        <button class="rsvp-submit" type="submit" id="rsvpSubmit">Confirm Attendance</button>
+      </form>
+
+      <div class="rsvp-done" id="rsvpDone" hidden>
+        <p class="rsvp-card__eyebrow">Thank You</p>
+        <h2 class="rsvp-card__title">Ahmed <em>&amp;</em> Lobna</h2>
+        <div class="rsvp-card__rule" aria-hidden="true"></div>
+        <p class="rsvp-done__msg" id="rsvpDoneMsg"></p>
+        <button class="rsvp-submit" type="button" id="rsvpDoneClose">Return to Invitation</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

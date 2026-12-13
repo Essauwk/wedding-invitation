@@ -94,24 +94,206 @@ export function petalSprite() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/** Elegant replaceable photo placeholder (drawn at runtime, never a fake photograph). */
-export function placeholderTexture(label, w = 800, h = 1000) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
+/**
+ * Bespoke gold-foil fine-art exhibition plates for the 3 Our Story frames
+ * (replaces generic "replace photo" placeholders with museum-grade editorial art):
+ *   0 = Celestial Star Map for Dec 25, 2026
+ *   1 = Twin Interlocking Rings & Botanical Gold Engraving
+ *   2 = Royal Roman Numeral & Calligraphic Monogram Crest
+ */
+export function storyArtTexture(index = 0, light = false, w = 800, h = 1000) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, '#1d1812'); g.addColorStop(0.55, '#14100c'); g.addColorStop(1, '#0c0a08');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(216,183,122,.55)'; ctx.lineWidth = 2;
-  const ax = w * 0.18, aw = w * 0.64, top = h * 0.12;
-  ctx.beginPath(); ctx.moveTo(ax, h * 0.9); ctx.lineTo(ax, top + aw / 2); ctx.arc(w / 2, top + aw / 2, aw / 2, Math.PI, 0); ctx.lineTo(ax + aw, h * 0.9); ctx.stroke();
-  ctx.strokeStyle = 'rgba(216,183,122,.25)'; ctx.lineWidth = 1;
-  const ix = ax + 22, iw = aw - 44;
-  ctx.beginPath(); ctx.moveTo(ix, h * 0.9); ctx.lineTo(ix, top + 22 + iw / 2); ctx.arc(w / 2, top + 22 + iw / 2, iw / 2, Math.PI, 0); ctx.lineTo(ix + iw, h * 0.9); ctx.stroke();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#D8B77A';
-  ctx.font = `${Math.round(w * 0.2)}px Allura, cursive`; ctx.fillText('A & L', w / 2, h * 0.5);
-  ctx.fillStyle = 'rgba(245,235,221,.55)'; ctx.font = `${Math.round(w * 0.026)}px "Cormorant Garamond", serif`;
-  ctx.fillText(label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), w / 2, h * 0.58);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+
+  // Museum backdrop adapts cleanly to Light Mode (warm ivory linen) & Dark Mode (obsidian velvet)
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 30, w * 0.5, h * 0.5, h * 0.72);
+  if (light) {
+    bg.addColorStop(0, '#fdfaf4');
+    bg.addColorStop(0.55, '#f4ebdc');
+    bg.addColorStop(1, '#e8dac2');
+  } else {
+    bg.addColorStop(0, '#1e1812');
+    bg.addColorStop(0.55, '#120f0b');
+    bg.addColorStop(1, '#090806');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const goldGrad = ctx.createLinearGradient(0, 0, w, h);
+  if (light) {
+    goldGrad.addColorStop(0, '#b38436');
+    goldGrad.addColorStop(0.5, '#8c6220');
+    goldGrad.addColorStop(1, '#a97b30');
+  } else {
+    goldGrad.addColorStop(0, '#f8e9c4');
+    goldGrad.addColorStop(0.45, '#d8b77a');
+    goldGrad.addColorStop(1, '#a67b36');
+  }
+  const inkMain = light ? '#1f160d' : '#f5ebdd';
+  const inkMuted = light ? 'rgba(42,30,16,0.78)' : 'rgba(245,235,221,0.74)';
+  const lineSoft = light ? 'rgba(140,98,32,0.34)' : 'rgba(216,183,122,0.32)';
+
+  // Fine museum double border
+  ctx.strokeStyle = light ? 'rgba(140,98,32,0.58)' : 'rgba(216,183,122,0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(42, 42, w - 84, h - 84);
+  ctx.strokeStyle = lineSoft;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(58, 58, w - 116, h - 116);
+
+  const cx = w / 2;
+  const cy = h * 0.44;
+
+  if (index === 0) {
+    // ── PLATE 01: A NEW CHAPTER — CLASSIC GOLD INVITATION KEEPSAKE ──
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(130, h * 0.82); ctx.lineTo(130, 320);
+    ctx.arc(cx, 320, 270, Math.PI, 0);
+    ctx.lineTo(w - 130, h * 0.82);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.strokeStyle = lineSoft;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(150, h * 0.80); ctx.lineTo(150, 325);
+    ctx.arc(cx, 325, 250, Math.PI, 0);
+    ctx.lineTo(w - 150, h * 0.80);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, 155);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(-8, -8, 16, 16);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = goldGrad;
+    ctx.font = '400 22px "Bodoni Moda", Georgia, serif';
+    ctx.fillText('CHAPTER 01', cx, 265);
+
+    ctx.fillStyle = inkMain;
+    ctx.font = '400 104px Allura, cursive';
+    ctx.fillText('A New Chapter', cx, 415);
+
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(cx - 80, 468, 160, 1.5);
+
+    ctx.fillStyle = inkMuted;
+    ctx.font = 'italic 400 36px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Celebrating the Union of', cx, 555);
+
+    ctx.fillStyle = goldGrad;
+    ctx.font = '400 88px Allura, cursive';
+    ctx.fillText('Ahmed & Lobna', cx, 665);
+
+    ctx.fillStyle = inkMuted;
+    ctx.font = '400 24px "Bodoni Moda", Georgia, serif';
+    ctx.fillText('DECEMBER 25, 2026', cx, 755);
+  } else if (index === 1) {
+    // ── PLATE 02: TWIN INTERLOCKING RINGS & BOTANICAL GOLD LINE ART ──
+    ctx.strokeStyle = lineSoft;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(150, h * 0.72); ctx.lineTo(150, 320);
+    ctx.arc(cx, 320, 250, Math.PI, 0);
+    ctx.lineTo(w - 150, h * 0.72);
+    ctx.stroke();
+
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx - 58, cy, 108, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 58, cy, 108, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = lineSoft;
+    ctx.beginPath(); ctx.arc(cx - 58, cy, 96, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 58, cy, 96, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy - 118);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.restore();
+
+    for (const dir of [-1, 1]) {
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 25, 195, dir === -1 ? Math.PI * 0.65 : Math.PI * 0.05, dir === -1 ? Math.PI * 0.95 : Math.PI * 0.35);
+      ctx.stroke();
+      for (let k = 0; k < 7; k++) {
+        const a = (dir === -1 ? 0.68 + k * 0.045 : 0.32 - k * 0.045) * Math.PI;
+        const lx = cx + Math.cos(a) * 195;
+        const ly = cy + 25 + Math.sin(a) * 195;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(a + (dir === -1 ? 0.45 : -0.45));
+        ctx.strokeStyle = goldGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = goldGrad;
+    ctx.font = '400 78px Allura, cursive';
+    ctx.fillText('Two Hearts, One Promise', cx, h * 0.79);
+    ctx.fillStyle = inkMuted;
+    ctx.font = '400 22px "Bodoni Moda", Georgia, serif';
+    ctx.fillText('A H M E D   &   L O B N A', cx, h * 0.855);
+  } else {
+    // ── PLATE 03: ROYAL CREST & CLEAN ENGLISH DATE ──
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, 188, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = lineSoft;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, 170, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = lineSoft;
+    ctx.strokeRect(-142, -142, 284, 284);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = goldGrad;
+    ctx.font = '400 185px Allura, cursive';
+    ctx.fillText('A & L', cx, cy + 8);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = inkMain;
+    ctx.font = '400 34px "Bodoni Moda", Georgia, serif';
+    ctx.fillText('25 · 12 · 2026', cx, h * 0.745);
+
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(cx - 75, h * 0.775, 150, 1.5);
+
+    ctx.fillStyle = inkMuted;
+    ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Forever Begins at Tollip', cx, h * 0.84);
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Fallback placeholder helper kept for backward compatibility if custom URL fails. */
+export function placeholderTexture(label, w = 800, h = 1000) {
+  return storyArtTexture(0, false, w, h);
 }
 
 export function loadCover(url, aspect) {

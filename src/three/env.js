@@ -135,16 +135,32 @@ export function buildSky() {
         vec3 nightCloudCol = mix(vec3(0.045, 0.065, 0.11), vec3(0.22, 0.28, 0.38), cloudLit * (0.45 + moonGlow * 1.4));
         skyD = mix(skyD, nightCloudCol, cloud * 0.42);
 
-        // Crisp natural pinpoint stars across 3 subtle brightness tiers
-        float starMask = smoothstep(0.04, 0.28, h) * (1.0 - cloud * 0.85) * (1.0 - moonDisc);
-        vec3 sg1 = floor(d * 210.0);
-        float sr1 = h3(sg1);
-        float s1 = step(0.9968, sr1) * (0.65 + 0.35 * sin(uTime * 1.6 + sr1 * 70.0));
-        vec3 sg2 = floor(d * 340.0);
-        float sr2 = h3(sg2);
-        float s2 = step(0.9980, sr2) * (0.55 + 0.45 * sin(uTime * 2.3 + sr2 * 95.0)) * 0.65;
-        vec3 starTint = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.94, 0.84), fract(sr1 * 17.3));
-        skyD += (s1 + s2) * starTint * starMask * 0.95;
+        // Crisp natural circular pinpoint stars (no blocky grid squares!)
+        float starMask = smoothstep(0.05, 0.28, h) * (1.0 - cloud * 0.85) * (1.0 - moonDisc);
+        vec2 starUV = vec2(atan(d.x, d.z) * 18.0, asin(clamp(d.y, -1.0, 1.0)) * 36.0);
+        float stars = 0.0;
+        // Layer 1: fine distant stars
+        vec2 id1 = floor(starUV * 3.4);
+        vec2 f1 = fract(starUV * 3.4) - 0.5;
+        float rnd1 = hash21(id1);
+        if (rnd1 > 0.86) {
+          vec2 off = vec2(hash21(id1 + 13.7), hash21(id1 + 29.3)) - 0.5;
+          float dist = length(f1 - off * 0.65);
+          float tw = 0.65 + 0.35 * sin(uTime * 1.5 + rnd1 * 80.0);
+          stars += smoothstep(0.085, 0.0, dist) * tw * 0.85;
+        }
+        // Layer 2: slightly brighter pinpoint stars
+        vec2 id2 = floor(starUV * 1.7);
+        vec2 f2 = fract(starUV * 1.7) - 0.5;
+        float rnd2 = hash21(id2 + 71.1);
+        if (rnd2 > 0.92) {
+          vec2 off = vec2(hash21(id2 + 41.2), hash21(id2 + 57.8)) - 0.5;
+          float dist = length(f2 - off * 0.6);
+          float tw = 0.72 + 0.28 * sin(uTime * 1.1 + rnd2 * 60.0);
+          stars += smoothstep(0.065, 0.0, dist) * tw * 1.1;
+        }
+        vec3 starTint = mix(vec3(0.86, 0.92, 1.0), vec3(1.0, 0.95, 0.88), fract(rnd1 * 19.7));
+        skyD += stars * starTint * starMask;
 
         // ══════════════ LIGHT MODE: Realistic Clear Blue Sky + Sunlit Cumulus Clouds ══════════════
         vec3 sunDir = normalize(vec3(0.22, 0.24, -0.94));

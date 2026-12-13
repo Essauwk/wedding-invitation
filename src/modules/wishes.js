@@ -43,8 +43,8 @@ export function initWishesSky() {
       n === 0
         ? 'Be the first to leave a wish floating in the sky'
         : n === 1
-          ? '1 wish floating in the sky · Leave yours via RSVP'
-          : `${n} wishes floating in the sky · Leave yours via RSVP`;
+          ? '1 wish floating in the sky'
+          : `${n} wishes floating in the sky`;
   }
 
   function createBubble(wish, index, animateLaunch = false) {

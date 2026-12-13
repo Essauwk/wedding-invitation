@@ -28,19 +28,19 @@ export const CONFIG = {
 
   story: [
     {
-      no: 'I',
-      title: 'The Beginning',
-      text: 'Replace this frame with your photograph in src/config.js.',
+      no: '01',
+      title: 'A New Chapter',
+      text: 'Celebrating the union of Ahmed & Lobna on December 25, 2026.',
     },
     {
-      no: 'II',
-      title: 'The Journey',
-      text: 'Replace this frame with your photograph in src/config.js.',
+      no: '02',
+      title: 'The Promise',
+      text: 'Two hearts united in grace, warmth, and timeless devotion.',
     },
     {
-      no: 'III',
-      title: 'Forever',
-      text: 'Replace this frame with your photograph in src/config.js.',
+      no: '03',
+      title: 'Forever Begins',
+      text: 'One unforgettable evening under the stars at Tollip.',
     },
   ],
 

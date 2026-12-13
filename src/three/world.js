@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { buildEnvMap, buildSky } from './env.js';
-import { marbleTexture, placeholderTexture, loadCover } from './textures.js';
+import { marbleTexture, storyArtTexture, loadCover } from './textures.js';
 import { loadGlyphFonts, textGeometry } from './glyphs.js';
 import { Flora } from './flora.js';
 import {
@@ -437,16 +437,17 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     ledge.position.set(0, 0.88, 0.05);
     g.add(legL, legR, legB, ledge);
 
-    let tex = placeholderTexture(cfg.label, 800, 1000);
+    const darkTex = storyArtTexture(i, false, 800, 1000);
+    const lightTex = storyArtTexture(i, true, 800, 1000);
+    let customTex = null;
     if (CONFIG.images.story[i]) {
-      const loaded = await loadCover(CONFIG.images.story[i], 0.8);
-      if (loaded) tex = loaded;
+      customTex = await loadCover(CONFIG.images.story[i], 0.8);
     }
-    const pf = pictureFrame(2.45, 3.15, goldAntique, tex);
+    const pf = pictureFrame(2.45, 3.15, goldAntique, customTex || darkTex);
     pf.position.set(0, 2.55, 0.05);
     g.add(pf);
     scene.add(g);
-    storyFrames.push({ group: g, frame: pf, cover: pf.userData.cover });
+    storyFrames.push({ group: g, frame: pf, img: pf.userData.img, cover: pf.userData.cover, darkTex, lightTex, customTex });
   }
 
   // ───────── Scene 05: The Wedding Day Sculptural Date (z = -88) ─────────
@@ -527,6 +528,17 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
       drawCountdownFace(d.ctx, d.last || '00', d.label);
       d.tex.needsUpdate = true;
     }
+
+    // Switch Story art plates & reveal curtains between Light (ivory linen) & Dark (obsidian)
+    storyFrames.forEach((sf) => {
+      if (!sf.customTex) {
+        const nextTex = light ? sf.lightTex : sf.darkTex;
+        sf.img.material.map = nextTex;
+        sf.img.material.emissiveMap = nextTex;
+        sf.img.material.needsUpdate = true;
+      }
+      sf.cover.material.color.setHex(light ? 0xf2e8d7 : 0x0b0907);
+    });
   }
 
   function render(t, storyP, dayP, camPos, camLook) {

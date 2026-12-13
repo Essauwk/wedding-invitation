@@ -49,14 +49,14 @@
   <header class="topbar" id="topbar">
     <a class="topbar__mono" href="#hero" data-goto="#hero" aria-label="Ahmed and Lobna, back to top">A <em>&amp;</em> L</a>
     <nav class="topbar__nav" aria-label="Sections">
-      <a href="#story" data-goto="#story">Our Story</a>
+      <a href="#countdown" data-goto="#countdown">Countdown</a>
       <a href="#day" data-goto="#day">The Day</a>
       <a href="#venue" data-goto="#venue">Venue</a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode">
         <span class="theme-toggle__icon" aria-hidden="true">☀</span>
         <span class="theme-toggle__label">Light</span>
       </button>
-      <button class="topbar__rsvp" type="button" data-open-rsvp>RSVP</button>
+      <button class="topbar__rsvp" type="button" data-open-rsvp>Leave a Wish</button>
     </nav>
     <div class="rail" aria-hidden="true"><i id="scrollRail"></i></div>
   </header>
@@ -96,13 +96,9 @@
       </div>
     </section>
 
-    <!-- SCENE 04 · OUR STORY (3 GALLERY FRAMES IN 3D) -->
-    <section class="chapter chapter--story" id="story" aria-labelledby="storyHeading">
+    <!-- SCENE 04 · GOLD-FOIL ART PLATES IN 3D -->
+    <section class="chapter chapter--story" id="story" aria-label="Celebration Chapters">
       <div class="chapter__pin">
-        <div class="story-header">
-          <p class="eyebrow">Editorial Gallery</p>
-          <h2 class="display-title js-split" id="storyHeading">Our Story</h2>
-        </div>
         <div class="story-cards" id="storyCards"></div>
         <ol class="story-progress" id="storyDots" aria-hidden="true"></ol>
       </div>
@@ -155,7 +151,7 @@
           <p class="final-card__names">Ahmed <em>&amp;</em> Lobna</p>
           <p class="final-card__date">25.12.2026</p>
           <button class="cta cta--gold" id="rsvpBtn" type="button" data-open-rsvp>
-            <span>RSVP &amp; Leave a Wish</span>
+            <span>Leave a Wish</span>
           </button>
           <p class="wishes-count" id="wishesCount"></p>
         </div>
@@ -170,52 +166,28 @@
     </section>
   </main>
 
-  <!-- PHYSICAL INVITATION CARD RSVP MODAL -->
+  <!-- PHYSICAL INVITATION CARD WISH MODAL -->
   <dialog class="rsvp-modal" id="rsvp" aria-labelledby="rsvpTitle">
     <div class="rsvp-card">
-      <button class="rsvp-card__close" type="button" id="rsvpClose" aria-label="Close RSVP">&times;</button>
+      <button class="rsvp-card__close" type="button" id="rsvpClose" aria-label="Close">&times;</button>
       <form class="rsvp-form" id="rsvpForm" novalidate>
-        <p class="rsvp-card__eyebrow">Kindly Reply</p>
+        <p class="rsvp-card__eyebrow">Leave a Wish</p>
         <h2 class="rsvp-card__title" id="rsvpTitle">Ahmed <em>&amp;</em> Lobna</h2>
         <p class="rsvp-card__sub">December 25, 2026 · Tollip</p>
         <div class="rsvp-card__rule" aria-hidden="true"></div>
 
         <label class="rsvp-field">
-          <span>Guest Name</span>
-          <input name="name" type="text" autocomplete="name" placeholder="Your full name" required />
-        </label>
-
-        <fieldset class="rsvp-choice">
-          <legend>Attendance Confirmation</legend>
-          <label>
-            <input type="radio" name="attending" value="yes" checked />
-            <span>Joyfully accepts</span>
-          </label>
-          <label>
-            <input type="radio" name="attending" value="no" />
-            <span>Regretfully declines</span>
-          </label>
-        </fieldset>
-
-        <label class="rsvp-field" id="guestsField">
-          <span>Number of Guests</span>
-          <select name="guests">
-            <option value="1">1 Guest</option>
-            <option value="2">2 Guests</option>
-            <option value="3">3 Guests</option>
-            <option value="4">4 Guests</option>
-            <option value="5">5 Guests</option>
-            <option value="6">6 Guests</option>
-          </select>
+          <span>Your Name</span>
+          <input name="name" type="text" autocomplete="name" placeholder="Write your name" required />
         </label>
 
         <label class="rsvp-field">
-          <span>Your Wish for Ahmed &amp; Lobna <small>(floats in our sky)</small></span>
-          <textarea name="message" rows="2" maxlength="160" placeholder="Write a warm wish for the couple…"></textarea>
+          <span>Your Message</span>
+          <textarea name="message" rows="3" maxlength="160" placeholder="Write a warm wish for Ahmed &amp; Lobna…" required></textarea>
         </label>
 
         <p class="rsvp-err" id="rsvpErr" role="alert"></p>
-        <button class="rsvp-submit" type="submit" id="rsvpSubmit">Confirm Attendance</button>
+        <button class="rsvp-submit" type="submit" id="rsvpSubmit">Send Wish</button>
       </form>
 
       <div class="rsvp-done" id="rsvpDone" hidden>

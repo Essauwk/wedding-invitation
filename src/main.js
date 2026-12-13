@@ -163,17 +163,7 @@ function initScrollChoreography() {
     scrollTrigger: { trigger: '#countdown', start: '65% top', end: 'bottom top', scrub: 1 },
   });
 
-  // Scene 04 · Story chapters synchronized to camera weaving past the 3 framed niches
-  gsap.fromTo(
-    '#story .display-title .c',
-    { yPercent: 90, opacity: 0 },
-    {
-      yPercent: 0,
-      opacity: 1,
-      stagger: 0.03,
-      scrollTrigger: { trigger: '#story', start: 'top 75%', end: '15% top', scrub: 1 },
-    },
-  );
+  // Scene 04 · Chapters synchronized to camera weaving past the 3 framed plates
   const cards = $$('.story-card');
   const dots = $$('#storyDots li');
   ScrollTrigger.create({

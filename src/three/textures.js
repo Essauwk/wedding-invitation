@@ -151,15 +151,15 @@ export function arabicHeroTexture(light = false) {
     ctx.strokeText(text, x, y);
   };
 
-  draw3DWord('أحمد', w / 2, 275, '400 280px "Rakkas", "Cairo", cursive');
+  draw3DWord('أحمد', w / 2, 270, '700 290px "Diwani Letter", "Aref Ruqaa", serif');
 
   // Ornamental gold rules flanking "و"
   ctx.fillStyle = gold;
   ctx.fillRect(w / 2 - 360, 545, 225, 5);
   ctx.fillRect(w / 2 + 135, 545, 225, 5);
-  draw3DWord('و', w / 2, 542, '400 150px "Rakkas", "Cairo", cursive');
+  draw3DWord('و', w / 2, 540, '700 165px "Diwani Letter", "Aref Ruqaa", serif');
 
-  draw3DWord('لبنى', w / 2, 810, '400 280px "Rakkas", "Cairo", cursive');
+  draw3DWord('لبنى', w / 2, 810, '700 290px "Diwani Letter", "Aref Ruqaa", serif');
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -243,7 +243,7 @@ export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, 
     ctx.fillText(ar ? 'الفصل 01' : 'CHAPTER 01', cx, 265);
 
     ctx.fillStyle = inkMain;
-    ctx.font = ar ? '400 94px "Rakkas", cursive' : '400 104px Allura, cursive';
+    ctx.font = ar ? '700 88px "Diwani Letter", "Aref Ruqaa", serif' : '400 104px Allura, cursive';
     ctx.fillText(ar ? 'بداية جديدة' : 'A New Chapter', cx, 415);
 
     ctx.fillStyle = goldGrad;
@@ -254,7 +254,7 @@ export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, 
     ctx.fillText(ar ? 'نحتفل بزفاف' : 'Celebrating the Union of', cx, 555);
 
     ctx.fillStyle = goldGrad;
-    ctx.font = ar ? '400 92px "Rakkas", cursive' : '400 88px Allura, cursive';
+    ctx.font = ar ? '700 88px "Diwani Letter", "Aref Ruqaa", serif' : '400 88px Allura, cursive';
     ctx.fillText(ar ? 'أحمد و لبنى' : 'Ahmed & Lobna', cx, 668);
 
     ctx.fillStyle = inkMuted;
@@ -308,7 +308,7 @@ export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, 
 
     ctx.textAlign = 'center';
     ctx.fillStyle = goldGrad;
-    ctx.font = ar ? '400 76px "Rakkas", cursive' : '400 78px Allura, cursive';
+    ctx.font = ar ? '700 76px "Diwani Letter", "Aref Ruqaa", serif' : '400 78px Allura, cursive';
     ctx.fillText(ar ? 'قلبان ووعد واحد' : 'Two Hearts, One Promise', cx, h * 0.79);
     ctx.fillStyle = inkMuted;
     ctx.font = ar ? '600 24px "Cairo", sans-serif' : '400 22px "Bodoni Moda", Georgia, serif';
@@ -331,7 +331,7 @@ export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = goldGrad;
-    ctx.font = ar ? '400 110px "Rakkas", cursive' : '400 185px Allura, cursive';
+    ctx.font = ar ? '700 108px "Diwani Letter", "Aref Ruqaa", serif' : '400 185px Allura, cursive';
     ctx.fillText(ar ? 'أحمد و لبنى' : 'A & L', cx, cy + 6);
     ctx.textBaseline = 'alphabetic';
 

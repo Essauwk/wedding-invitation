@@ -6,7 +6,8 @@ import '@fontsource/cormorant-garamond/300-italic.css';
 import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/400-italic.css';
 import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/rakkas/400.css';
+import '@fontsource/aref-ruqaa/400.css';
+import '@fontsource/aref-ruqaa/700.css';
 import '@fontsource/cairo/400.css';
 import '@fontsource/cairo/500.css';
 import '@fontsource/cairo/600.css';
@@ -377,10 +378,12 @@ async function boot() {
 
   await Promise.race([
     Promise.all([
-      document.fonts.load('400 140px Rakkas'),
-      document.fonts.load('600 40px Cairo'),
-      document.fonts.load('400 120px Allura'),
-      document.fonts.load('400 60px "Bodoni Moda"'),
+      document.fonts.load('400 140px "Diwani Letter"', 'أحمد و لبنى').catch(() => {}),
+      document.fonts.load('700 140px "Aref Ruqaa"', 'أحمد و لبنى'),
+      document.fonts.load('400 140px "Aref Ruqaa"', 'أحمد و لبنى'),
+      document.fonts.load('600 40px Cairo', 'أحمد و لبنى'),
+      document.fonts.load('400 120px Allura', 'Ahmed Lobna'),
+      document.fonts.load('400 60px "Bodoni Moda"', '25 DECEMBER 2026'),
     ]).then(() => document.fonts.ready),
     new Promise((r) => setTimeout(r, 3000)),
   ]);

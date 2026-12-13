@@ -516,6 +516,13 @@ export async function createWorld({ canvas, isMobile, reduced, onProgress }) {
     const ar = currentLang === 'ar';
     heroEnGroup.visible = !ar;
     heroArMesh.visible = ar;
+    // Rebuild Arabic 3D nameplate texture freshly so loaded Arabic font glyphs are always guaranteed
+    if (ar) {
+      arHeroDark?.dispose?.();
+      arHeroLight?.dispose?.();
+      arHeroDark = arabicHeroTexture(false);
+      arHeroLight = arabicHeroTexture(true);
+    }
     heroArMat.map = light ? arHeroLight : arHeroDark;
     heroArMat.needsUpdate = true;
 

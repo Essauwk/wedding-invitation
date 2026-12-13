@@ -1,3 +1,13 @@
+/* Optional drop-in custom Diwani font: place diwani-letter.woff2 or .ttf in public/fonts/ */
+@font-face {
+  font-family: 'Diwani Letter';
+  src: url('/fonts/diwani-letter.woff2') format('woff2'),
+       url('/fonts/diwani-letter.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --obsidian: #080706;
   --charcoal: #12100e;
@@ -156,18 +166,19 @@ ul, ol { list-style: none; }
 }
 .topbar__mono em { font-family: var(--f-script); font-style: normal; font-size: 0.85em; color: var(--gold-antique); }
 .theme-toggle {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  padding: 0.42rem 0.95rem; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+  min-height: 36px; padding: 0 1rem; border-radius: 999px;
   background: rgba(14, 12, 10, 0.48);
-  border: 1px solid rgba(245, 235, 221, 0.18);
+  border: 1px solid rgba(245, 235, 221, 0.22);
   color: var(--ivory); cursor: pointer;
-  font-family: var(--f-serif); font-size: 0.76rem;
-  letter-spacing: 0.18em; text-transform: uppercase;
+  font-family: var(--f-serif); font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase; text-align: center; line-height: 1;
   backdrop-filter: blur(10px);
   transition: color 0.3s, border-color 0.3s, background 0.3s, transform 0.3s;
 }
+.theme-toggle span { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .theme-toggle:hover { border-color: var(--gold-champagne); color: var(--gold-champagne); transform: translateY(-1px); }
-.theme-toggle__icon { font-size: 0.88rem; line-height: 1; }
+.theme-toggle__icon { font-size: 0.9rem; line-height: 1; }
 .intro__controls {
   position: absolute; top: max(1.4rem, env(safe-area-inset-top)); left: 1.8rem; z-index: 5;
   display: flex; align-items: center; gap: 0.6rem;
@@ -224,22 +235,22 @@ html[dir="rtl"] .intro__skip { right: auto; left: 1.8rem; }
 .c { display: inline-block; will-change: transform, opacity; }
 
 .cta {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
-  overflow: hidden; cursor: pointer; text-decoration: none;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
+  overflow: hidden; cursor: pointer; text-decoration: none; text-align: center;
   border-radius: 999px;
   border: 1px solid rgba(245, 235, 221, 0.32);
   background: rgba(14, 11, 8, 0.62);
   color: var(--ivory);
   font-family: var(--f-serif); font-weight: 500;
-  font-size: 0.88rem; letter-spacing: 0.22em; text-transform: uppercase;
-  padding: 0.92rem 2.3rem;
+  font-size: 0.88rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.1;
+  padding: 0.95rem 2.3rem;
   backdrop-filter: blur(12px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   transition: color 0.35s, border-color 0.35s, background 0.35s, transform 0.35s;
 }
-.cta span { position: relative; z-index: 1; padding-left: 0.22em; }
+.cta span { position: relative; z-index: 1; padding: 0; }
 .cta::after {
-  content: '→'; position: relative; z-index: 1; font-size: 0.95em;
+  content: '→'; position: relative; z-index: 1; font-size: 0.95em; line-height: 1;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cta:hover, .cta:focus-visible {
@@ -748,17 +759,17 @@ main { position: relative; z-index: 2; }
   outline-color: rgba(156, 114, 46, 0.22);
 }
 
-/* ───────── ARABIC / RTL BOLD CALLIGRAPHIC TYPOGRAPHY ───────── */
+/* ───────── ARABIC / RTL CALLIGRAPHIC TYPOGRAPHY (DIWANI / AREF RUQAA) ───────── */
 html[lang="ar"] {
   --f-display: 'Cairo', sans-serif;
-  --f-script: 'Rakkas', 'Cairo', cursive;
+  --f-script: 'Diwani Letter', 'Aref Ruqaa', serif;
   --f-serif: 'Cairo', sans-serif;
 }
 html[lang="ar"] .display-title { font-weight: 600; }
 html[lang="ar"] .hero-copy__invite { font-style: normal; font-weight: 500; }
-html[lang="ar"] .topbar__mono { font-size: clamp(1.75rem, 2.5vw, 2.3rem); letter-spacing: 0; }
-html[lang="ar"] .intro__names { font-size: clamp(3.4rem, 9vw, 5.4rem); line-height: 1.08; }
-html[lang="ar"] .final-card__names { font-size: clamp(3.2rem, 8vw, 5.2rem); line-height: 1.18; }
+html[lang="ar"] .topbar__mono { font-size: clamp(1.75rem, 2.5vw, 2.3rem); letter-spacing: 0; line-height: 1.25; }
+html[lang="ar"] .intro__names { font-size: clamp(3.6rem, 9.5vw, 5.6rem); line-height: 1.25; font-weight: 700; }
+html[lang="ar"] .final-card__names { font-size: clamp(3.4rem, 8.5vw, 5.4rem); line-height: 1.3; font-weight: 700; }
 html[lang="ar"] .eyebrow,
 html[lang="ar"] .display-title,
 html[lang="ar"] .topbar__nav a,

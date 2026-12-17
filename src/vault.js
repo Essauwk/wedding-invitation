@@ -72,7 +72,7 @@ function render() {
       video.className = 'card__video';
       video.controls = true;
       video.playsInline = true;
-      video.preload = 'metadata';
+      video.preload = 'auto';
       video.src = w.video_url;
       card.appendChild(video);
     }

@@ -18,11 +18,11 @@ function isAuthorized(req) {
 }
 
 /**
- * Streams a private guest video stored directly in Neon Postgres (works without Vercel Blob).
- * Protected by the vault password.
+ * Streams a private guest video stored in Neon Postgres with full HTTP Range (206) support
+ * so Chrome, Safari, and iOS <video> players load and scrub smoothly.
  */
 export default async function handler(req, res) {
-  if (req.method !== 'GET') return res.status(405).end('Method not allowed');
+  if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).end('Method not allowed');
   if (!isAuthorized(req)) return res.status(401).end('Unauthorized');
 
   const id = Number(req.query?.id);
@@ -39,11 +39,34 @@ export default async function handler(req, res) {
     if (!row?.video_data) return res.status(404).end('Video not found');
 
     const buf = Buffer.from(row.video_data, 'base64');
-    const mime = row.video_mime || 'video/webm';
-    res.setHeader('Content-Type', mime);
-    res.setHeader('Content-Length', String(buf.length));
+    const total = buf.length;
+    // Strip any ";codecs=..." suffix so Safari/Chrome accept the HTTP Content-Type cleanly
+    const cleanMime = String(row.video_mime || 'video/webm').split(';')[0].trim() || 'video/webm';
+
+    res.setHeader('Content-Type', cleanMime);
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'private, max-age=3600');
+
+    const range = req.headers.range;
+    if (range) {
+      const m = /bytes=(\d+)-(\d*)/.exec(range);
+      if (m) {
+        const start = Number(m[1]);
+        const end = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+        if (start >= total || start > end) {
+          res.setHeader('Content-Range', `bytes */${total}`);
+          return res.status(416).end();
+        }
+        const chunk = buf.subarray(start, end + 1);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+        res.setHeader('Content-Length', String(chunk.length));
+        if (req.method === 'HEAD') return res.status(206).end();
+        return res.status(206).send(chunk);
+      }
+    }
+
+    res.setHeader('Content-Length', String(total));
+    if (req.method === 'HEAD') return res.status(200).end();
     return res.status(200).send(buf);
   } catch (err) {
     console.error('video stream error:', err);

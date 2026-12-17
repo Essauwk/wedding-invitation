@@ -22,15 +22,15 @@ export const CONFIG = {
   // Replaceable images. Place files in /public/images and reference them,
   // e.g. '/images/story-1.jpg'. Empty string = refined architectural placeholder.
   images: {
-    story: ['', '', ''],
+    story: ['/images/story-1.jpg', '', ''],
     venue: '',
   },
 
   story: [
     {
       no: '01',
-      title: 'A New Chapter',
-      text: 'Celebrating the union of Ahmed & Lobna on December 25, 2026.',
+      title: 'Story Begins..',
+      text: '4th of April 2025',
     },
     {
       no: '02',
@@ -39,8 +39,8 @@ export const CONFIG = {
     },
     {
       no: '03',
-      title: 'Forever Begins',
-      text: 'One unforgettable evening under the stars at Tollip.',
+      title: 'Forever Begins..',
+      text: '25th of December 2026',
     },
   ],
 

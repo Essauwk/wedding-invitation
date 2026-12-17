@@ -336,15 +336,15 @@ export function storyArtTexture(index = 0, light = false, lang = 'ar', w = 800, 
     ctx.textBaseline = 'alphabetic';
 
     ctx.fillStyle = inkMain;
-    ctx.font = '400 34px "Bodoni Moda", Georgia, serif';
-    ctx.fillText('25 · 12 · 2026', cx, h * 0.745);
+    ctx.font = '400 32px "Bodoni Moda", Georgia, serif';
+    ctx.fillText('25th of December 2026', cx, h * 0.745);
 
     ctx.fillStyle = goldGrad;
     ctx.fillRect(cx - 75, h * 0.775, 150, 1.5);
 
     ctx.fillStyle = inkMuted;
-    ctx.font = ar ? '500 26px "Cairo", sans-serif' : 'italic 400 32px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(ar ? 'الأبدية تبدأ في توليب' : 'Forever Begins at Tollip', cx, h * 0.84);
+    ctx.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Forever Begins..', cx, h * 0.84);
   }
 
   const t = new THREE.CanvasTexture(c);

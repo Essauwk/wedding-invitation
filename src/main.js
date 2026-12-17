@@ -15,7 +15,6 @@ import { CONFIG } from './config.js';
 import { isReduced } from './modules/utils.js';
 import { initVenueMap } from './modules/map.js';
 import { initRSVP } from './modules/rsvp.js';
-import { initWishesSky } from './modules/wishes.js';
 import { createWorld } from './three/world.js';
 import { createCameraRig } from './three/cameraRig.js';
 
@@ -268,11 +267,9 @@ async function boot() {
 
   buildStoryOverlay();
   initVenueMap();
-  const wishes = initWishesSky();
   initRSVP({
     onOpen: () => lenis?.stop(),
     onClose: () => lenis?.start(),
-    onWish: (name, msg) => wishes.addWish(name, msg),
   });
 
   await Promise.race([

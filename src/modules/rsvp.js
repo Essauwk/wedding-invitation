@@ -265,23 +265,10 @@ export function initRSVP({ onOpen, onClose, onWish }) {
     form.reset();
     clearVideo();
 
-    if (message) {
-      close();
-      const finalSec = document.getElementById('final');
-      if (finalSec) {
-        const y = finalSec.offsetTop + Math.max(0, finalSec.offsetHeight - window.innerHeight) * 0.55;
-        if (Math.abs(window.scrollY - y) > window.innerHeight * 0.4) {
-          window.scrollTo({ top: Math.round(y), behavior: 'smooth' });
-        }
-      }
-      setTimeout(() => onWish?.(name, message), 320);
-      return;
-    }
-
-    // Video-only wish confirmation
+    // Always show clean confirmation card (all wishes & videos stay private in /vault)
     document.getElementById('rsvpDoneMsg').textContent = hadVideo
-      ? 'Your private video wish has been safely saved for Ahmed & Lobna. Thank you!'
-      : 'Your wish has been saved. Thank you!';
+      ? 'Your wish and private video have been safely saved for Ahmed & Lobna. Thank you!'
+      : 'Your wish has been safely saved for Ahmed & Lobna. Thank you!';
     form.hidden = true;
     done.hidden = false;
     gsap.fromTo('.rsvp-done > *', { opacity: 0, y: 12 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.45 });

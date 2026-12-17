@@ -6,15 +6,23 @@ export default async function handler(req, res) {
   }
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return res.status(503).json({
-      error: 'Video storage not configured. Enable Vercel Blob Storage in your Vercel project.',
+      error: 'BLOB_READ_WRITE_TOKEN is missing. Create a Blob store in Vercel Dashboard -> Storage -> Blob and connect it to this project.',
     });
   }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const proto = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+    const webRequest = new Request(`${proto}://${host}${req.url || '/api/upload-video'}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
     const jsonResponse = await handleUpload({
       body,
-      request: req,
+      request: webRequest,
       onBeforeGenerateToken: async () => ({
         allowedContentTypes: [
           'video/mp4',
@@ -24,16 +32,14 @@ export default async function handler(req, res) {
           'video/ogg',
           'video/3gpp',
         ],
-        maximumSizeInBytes: 60 * 1024 * 1024, // 60 MB max per wedding video wish
+        maximumSizeInBytes: 60 * 1024 * 1024,
         addRandomSuffix: true,
       }),
-      onUploadCompleted: async () => {
-        // Video URL is saved into Neon Postgres by POST /api/wishes right after upload
-      },
+      onUploadCompleted: async () => {},
     });
     return res.status(200).json(jsonResponse);
   } catch (error) {
     console.error('upload-video error:', error);
-    return res.status(400).json({ error: error?.message || 'Upload failed' });
+    return res.status(400).json({ error: error?.message || 'Upload token generation failed' });
   }
 }

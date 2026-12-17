@@ -27,7 +27,7 @@ export function initVenueMap() {
           <line x1="16" y1="88" x2="264" y2="88" stroke="currentColor" stroke-width="0.8" opacity=".45"/>
         </svg>
         <span class="venue-crest__date">25 · 12 · 2026</span>
-        <span class="venue-crest__sub" data-i18n="venueCrestSub">حفل الزفاف · 6 أكتوبر</span>
+        <span class="venue-crest__sub">EVENING RECEPTION · 6TH OF OCTOBER</span>
       </div>`;
   }
 

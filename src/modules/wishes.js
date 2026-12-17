@@ -1,26 +1,27 @@
 import gsap from 'gsap';
-import { STRINGS } from '../i18n.js';
 
 const STORAGE_KEY = 'ahmed-lobna-wishes-v1';
 
 const SLOTS = [
-  { x: 6, y: 12, d: 6.2, s: 0.98 },
-  { x: 74, y: 14, d: 7.1, s: 1.0 },
-  { x: 4, y: 42, d: 6.8, s: 0.94 },
-  { x: 76, y: 44, d: 7.4, s: 0.96 },
-  { x: 9, y: 74, d: 6.5, s: 0.95 },
-  { x: 72, y: 72, d: 7.0, s: 0.97 },
-  { x: 38, y: 8, d: 7.6, s: 0.92 },
-  { x: 22, y: 20, d: 6.9, s: 0.93 },
-  { x: 58, y: 18, d: 6.4, s: 0.94 },
+  { x: 6, y: 12, d: 6.2 },
+  { x: 74, y: 14, d: 7.1 },
+  { x: 4, y: 42, d: 6.8 },
+  { x: 76, y: 44, d: 7.4 },
+  { x: 9, y: 74, d: 6.5 },
+  { x: 72, y: 72, d: 7.0 },
+  { x: 38, y: 8, d: 7.6 },
+  { x: 22, y: 20, d: 6.9 },
+  { x: 58, y: 18, d: 6.4 },
 ];
 
-export function initWishesSky(getLang) {
+export function initWishesSky() {
   const sky = document.getElementById('wishesSky');
   const countEl = document.getElementById('wishesCount');
-  if (!sky) return { addWish: () => {}, refreshText: () => {} };
+  if (!sky) return { addWish: () => {} };
 
-  function load() {
+  let totalCount = 0;
+
+  function loadLocal() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       return Array.isArray(raw) ? raw : [];
@@ -29,18 +30,21 @@ export function initWishesSky(getLang) {
     }
   }
 
-  function save(list) {
+  function saveLocal(list) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(-18)));
-    } catch {
-      // ignore storage quota errors
-    }
+    } catch { /* ignore */ }
   }
 
   function updateCount(n) {
+    totalCount = n;
     if (!countEl) return;
-    const t = STRINGS[getLang?.() || 'ar'];
-    countEl.textContent = n === 0 ? t.wishEmpty : n === 1 ? t.wishOne : t.wishMany(n);
+    countEl.textContent =
+      n === 0
+        ? 'Be the first to leave a wish floating in the sky'
+        : n === 1
+          ? '1 wish floating in the sky'
+          : `${n} wishes floating in the sky`;
   }
 
   function createBubble(wish, index, animateLaunch = false) {
@@ -74,29 +78,44 @@ export function initWishesSky(getLang) {
     return el;
   }
 
-  const list = load();
-  list.slice(-SLOTS.length).forEach((w, i) => createBubble(w, i, false));
-  updateCount(list.length);
+  function renderList(list) {
+    sky.innerHTML = '';
+    const textOnly = list.filter((w) => w.message && w.message.trim());
+    textOnly.slice(-SLOTS.length).forEach((w, i) => createBubble(w, i, false));
+    updateCount(textOnly.length);
+  }
+
+  // Load permanent wishes from Neon Postgres API (fallback to localStorage in offline/local dev)
+  async function hydrate() {
+    try {
+      const res = await fetch('/api/wishes');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.wishes)) {
+          renderList(data.wishes);
+          return;
+        }
+      }
+    } catch { /* local dev without serverless functions */ }
+    renderList(loadLocal());
+  }
+  hydrate();
 
   function addWish(name, message) {
     const cleanMsg = (message || '').trim();
     const cleanName = (name || '').trim();
     if (!cleanMsg || !cleanName) return;
 
-    const current = load();
-    const entry = { name: cleanName, message: cleanMsg, at: Date.now() };
-    current.push(entry);
-    save(current);
+    const local = loadLocal();
+    local.push({ name: cleanName, message: cleanMsg, at: Date.now() });
+    saveLocal(local);
 
     while (sky.children.length >= SLOTS.length) {
       sky.firstElementChild?.remove();
     }
-    createBubble(entry, current.length - 1, true);
-    updateCount(current.length);
+    createBubble({ name: cleanName, message: cleanMsg }, totalCount, true);
+    updateCount(totalCount + 1);
   }
 
-  return {
-    addWish,
-    refreshText: () => updateCount(load().length),
-  };
+  return { addWish };
 }

@@ -610,6 +610,45 @@ main { position: relative; z-index: 2; }
 .rsvp-choice input:checked::before { transform: scale(1); }
 
 .rsvp-err { color: #9a2f20; min-height: 1.25em; font-size: 0.96rem; }
+
+/* ───────── VIDEO WISH RECORDER INSIDE MODAL ───────── */
+.video-box {
+  display: grid; gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed rgba(127, 93, 43, 0.45);
+  background: rgba(255, 255, 255, 0.36);
+}
+.video-box__head span {
+  font-family: var(--f-serif); font-size: 0.74rem; font-weight: 600;
+  letter-spacing: 0.22em; text-transform: uppercase; color: #7f5d2b;
+}
+.video-box__head small { text-transform: none; letter-spacing: 0; font-style: italic; font-weight: 400; color: #6d522c; }
+.video-box__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.video-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.55rem 1.05rem; border-radius: 999px; cursor: pointer;
+  background: #1c150e; color: #f5ebdd; border: 1px solid #1c150e;
+  font-family: var(--f-serif); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+  transition: background 0.25s, color 0.25s;
+}
+.video-btn:hover { background: #7f5d2b; border-color: #7f5d2b; color: #fff; }
+.video-btn--ghost { background: transparent; color: #1c150e; border-color: rgba(28, 21, 14, 0.4); }
+.video-btn--ghost:hover { background: #1c150e; color: #f5ebdd; }
+.video-btn--stop { background: #8f2419; border-color: #8f2419; color: #fff; }
+.video-live[hidden], .video-preview[hidden], .video-box__actions[hidden] { display: none; }
+.video-live video, .video-preview video {
+  width: 100%; max-height: 220px; border-radius: 8px; background: #0c0a08; object-fit: cover;
+}
+.video-live__bar {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; gap: 0.5rem;
+}
+.rec-dot {
+  font-family: var(--f-serif); font-size: 0.9rem; font-weight: 600; color: #8f2419;
+}
+.video-remove {
+  margin-top: 0.45rem; background: none; border: 0; color: #8f2419;
+  font-size: 0.85rem; text-decoration: underline; cursor: pointer; justify-self: start;
+}
 .rsvp-submit {
   background: #1a140d; color: #f5ebdd; border: 1px solid #1a140d;
   border-radius: 999px;

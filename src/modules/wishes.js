@@ -85,19 +85,25 @@ export function initWishesSky() {
     updateCount(textOnly.length);
   }
 
-  // Load permanent wishes from Neon Postgres API (fallback to localStorage in offline/local dev)
+  // Load permanent wishes exclusively from Neon Postgres in production.
+  // Clears any old local test wishes (like "Mahmoud") so they never reappear after deploy.
   async function hydrate() {
     try {
       const res = await fetch('/api/wishes');
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.wishes)) {
+          try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
           renderList(data.wishes);
           return;
         }
       }
     } catch { /* local dev without serverless functions */ }
-    renderList(loadLocal());
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      renderList(loadLocal());
+    } else {
+      renderList([]);
+    }
   }
   hydrate();
 

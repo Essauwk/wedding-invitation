@@ -73,8 +73,34 @@ function render() {
       video.controls = true;
       video.playsInline = true;
       video.preload = 'auto';
-      video.src = w.video_url;
       card.appendChild(video);
+
+      if (w.video_url.startsWith('/api/video')) {
+        // Fetch raw binary with admin header and bind via Blob URL for 100% reliable playback in Chrome & Safari
+        fetch(w.video_url, { headers: { 'x-admin-pass': adminPass } })
+          .then((r) => {
+            if (!r.ok) throw new Error(`Video HTTP ${r.status}`);
+            return r.blob();
+          })
+          .then((blob) => {
+            const objUrl = URL.createObjectURL(blob);
+            video.src = objUrl;
+            const dlEl = card.querySelector('.card__dl');
+            if (dlEl) {
+              dlEl.href = objUrl;
+              const ext = (blob.type || '').includes('mp4') ? 'mp4' : 'webm';
+              dlEl.download = `wish-${w.name.replace(/\s+/g, '-')}.${ext}`;
+            }
+          })
+          .catch((e) => {
+            const errNote = document.createElement('p');
+            errNote.className = 'lock__err';
+            errNote.textContent = `Could not load video (${e.message})`;
+            card.appendChild(errNote);
+          });
+      } else {
+        video.src = w.video_url;
+      }
     }
 
     const foot = document.createElement('div');

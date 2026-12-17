@@ -33,11 +33,11 @@ function formatDate(iso) {
 
 function render() {
   document.getElementById('statTotal').textContent = String(allWishes.length);
-  document.getElementById('statVideos').textContent = String(allWishes.filter((w) => w.video_url).length);
+  document.getElementById('statVideos').textContent = String(allWishes.filter((w) => w.video_url || w.has_db_video).length);
   document.getElementById('statText').textContent = String(allWishes.filter((w) => w.message).length);
 
   const list = allWishes.filter((w) => {
-    if (activeFilter === 'video') return Boolean(w.video_url);
+    if (activeFilter === 'video') return Boolean(w.video_url || w.has_db_video);
     if (activeFilter === 'text') return Boolean(w.message);
     return true;
   });
@@ -67,7 +67,8 @@ function render() {
       card.appendChild(msg);
     }
 
-    if (w.video_url) {
+    const hasVideo = Boolean(w.video_url || w.has_db_video);
+    if (hasVideo) {
       const video = document.createElement('video');
       video.className = 'card__video';
       video.controls = true;
@@ -75,20 +76,26 @@ function render() {
       video.preload = 'auto';
       card.appendChild(video);
 
-      if (w.video_url.startsWith('/api/video')) {
-        // Fetch raw binary with admin header and bind via Blob URL for 100% reliable playback in Chrome & Safari
-        fetch(w.video_url, { headers: { 'x-admin-pass': adminPass } })
+      if (w.has_db_video && !w.video_url) {
+        fetch(`/api/wishes?admin=1&videoId=${encodeURIComponent(w.id)}`, {
+          headers: { 'x-admin-pass': adminPass },
+        })
           .then((r) => {
-            if (!r.ok) throw new Error(`Video HTTP ${r.status}`);
-            return r.blob();
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
           })
-          .then((blob) => {
+          .then(({ videoData, videoMime }) => {
+            const bin = atob(videoData);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const blob = new Blob([bytes], { type: videoMime || 'video/webm' });
             const objUrl = URL.createObjectURL(blob);
             video.src = objUrl;
+            video.load();
             const dlEl = card.querySelector('.card__dl');
             if (dlEl) {
               dlEl.href = objUrl;
-              const ext = (blob.type || '').includes('mp4') ? 'mp4' : 'webm';
+              const ext = (videoMime || '').includes('mp4') ? 'mp4' : 'webm';
               dlEl.download = `wish-${w.name.replace(/\s+/g, '-')}.${ext}`;
             }
           })
@@ -105,11 +112,11 @@ function render() {
 
     const foot = document.createElement('div');
     foot.className = 'card__foot';
-    if (w.video_url) {
+    if (hasVideo) {
       const dl = document.createElement('a');
       dl.className = 'card__dl';
-      dl.href = w.video_url;
-      dl.download = `wish-${w.name.replace(/\s+/g, '-')}.mp4`;
+      dl.href = w.video_url || '#';
+      dl.download = `wish-${w.name.replace(/\s+/g, '-')}.webm`;
       dl.target = '_blank';
       dl.rel = 'noopener noreferrer';
       dl.textContent = 'Download Video ↓';

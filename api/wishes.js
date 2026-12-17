@@ -63,18 +63,30 @@ export default async function handler(req, res) {
         if (!isAdmin(req)) {
           return res.status(401).json({ error: 'Incorrect password.' });
         }
+        // Fetch a single video's base64 payload as pure JSON (100% reliable on Vercel, zero binary proxy issues)
+        if (req.query?.videoId) {
+          const vid = Number(req.query.videoId);
+          if (!Number.isInteger(vid) || vid <= 0) return res.status(400).json({ error: 'Invalid videoId' });
+          const vrows = await sql`SELECT video_data, video_mime FROM wishes WHERE id = ${vid} LIMIT 1`;
+          if (!vrows[0]?.video_data) return res.status(404).json({ error: 'Video not found' });
+          return res.status(200).json({
+            videoData: vrows[0].video_data,
+            videoMime: String(vrows[0].video_mime || 'video/webm').split(';')[0].trim() || 'video/webm',
+          });
+        }
+
         const rows = await sql`
           SELECT id, name, message, video_url, (LENGTH(video_data) > 0) AS has_db_video, created_at
           FROM wishes
           ORDER BY created_at DESC
           LIMIT 500
         `;
-        const passEnc = encodeURIComponent(getAdminPassword());
         const wishes = rows.map((r) => ({
           id: r.id,
           name: r.name,
           message: r.message,
-          video_url: r.video_url || (r.has_db_video ? `/api/video?id=${r.id}&pass=${passEnc}` : ''),
+          video_url: r.video_url || '',
+          has_db_video: Boolean(r.has_db_video),
           created_at: r.created_at,
         }));
         return res.status(200).json({ wishes });

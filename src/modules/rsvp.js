@@ -195,12 +195,20 @@ export function initRSVP({ onOpen, onClose, onWish }) {
     try {
       if (selectedVideoBlob) {
         btn.textContent = 'Uploading video…';
+        // Check that Vercel Blob endpoint is reachable and configured before uploading
         const safeName = `wishes/${Date.now()}-${selectedVideoName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const blobRes = await upload(safeName, selectedVideoBlob, {
-          access: 'public',
-          handleUploadUrl: '/api/upload-video',
-        });
-        videoUrl = blobRes.url;
+        try {
+          const blobRes = await upload(safeName, selectedVideoBlob, {
+            access: 'public',
+            handleUploadUrl: '/api/upload-video',
+          });
+          videoUrl = blobRes.url;
+        } catch (uploadErr) {
+          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            throw new Error('Video upload works on the deployed Vercel site (not plain localhost).');
+          }
+          throw new Error('Video upload failed — please make sure Vercel Blob Storage is created and connected in Vercel Dashboard → Storage → Blob, then redeploy.');
+        }
       }
 
       btn.textContent = 'Saving wish…';

@@ -1,20 +1,22 @@
 import gsap from 'gsap';
 
-const STORAGE_KEY = 'ahmed-lobna-wishes-v1';
+const STORAGE_KEY = 'ahmed-lobna-wishes-v2';
 
 const SLOTS = [
-  { x: 6, y: 12, d: 6.2 },
-  { x: 74, y: 14, d: 7.1 },
-  { x: 4, y: 42, d: 6.8 },
-  { x: 76, y: 44, d: 7.4 },
-  { x: 9, y: 74, d: 6.5 },
+  { x: 5, y: 19, d: 6.2 },
+  { x: 74, y: 19, d: 7.1 },
+  { x: 4, y: 45, d: 6.8 },
+  { x: 76, y: 46, d: 7.4 },
+  { x: 8, y: 74, d: 6.5 },
   { x: 72, y: 72, d: 7.0 },
-  { x: 38, y: 8, d: 7.6 },
-  { x: 22, y: 20, d: 6.9 },
-  { x: 58, y: 18, d: 6.4 },
+  { x: 38, y: 12, d: 7.6 },
+  { x: 20, y: 24, d: 6.9 },
+  { x: 58, y: 22, d: 6.4 },
 ];
 
 export function initWishesSky() {
+  // Purge old v1 test messages (e.g. Mahmoud) immediately
+  try { localStorage.removeItem('ahmed-lobna-wishes-v1'); } catch { /* ignore */ }
   const sky = document.getElementById('wishesSky');
   const countEl = document.getElementById('wishesCount');
   if (!sky) return { addWish: () => {} };
@@ -85,8 +87,7 @@ export function initWishesSky() {
     updateCount(textOnly.length);
   }
 
-  // Load permanent wishes exclusively from Neon Postgres in production.
-  // Clears any old local test wishes (like "Mahmoud") so they never reappear after deploy.
+  // Load permanent wishes exclusively from Neon Postgres.
   async function hydrate() {
     try {
       const res = await fetch('/api/wishes');
@@ -98,12 +99,8 @@ export function initWishesSky() {
           return;
         }
       }
-    } catch { /* local dev without serverless functions */ }
-    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-      renderList(loadLocal());
-    } else {
-      renderList([]);
-    }
+    } catch { /* local dev without Vercel API */ }
+    renderList([]);
   }
   hydrate();
 

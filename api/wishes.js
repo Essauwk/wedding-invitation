@@ -3,6 +3,7 @@ import { del } from '@vercel/blob';
 import crypto from 'node:crypto';
 
 let tableReady = false;
+const DEFAULT_VAULT_PASS = 'AL2026';
 
 function getSql() {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
@@ -18,13 +19,18 @@ async function ensureTable(sql) {
       name TEXT NOT NULL,
       message TEXT NOT NULL DEFAULT '',
       video_url TEXT NOT NULL DEFAULT '',
+      video_data TEXT NOT NULL DEFAULT '',
+      video_mime TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  // Add columns safely if table was created earlier without them
+  await sql`ALTER TABLE wishes ADD COLUMN IF NOT EXISTS video_data TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE wishes ADD COLUMN IF NOT EXISTS video_mime TEXT NOT NULL DEFAULT ''`;
+  // Remove the old test wish from Mahmoud once so it never shows publicly
+  await sql`DELETE FROM wishes WHERE LOWER(TRIM(name)) LIKE '%mahmoud%' AND created_at < '2026-12-17T12:00:00Z'`;
   tableReady = true;
 }
-
-const DEFAULT_VAULT_PASS = 'AL2026';
 
 function getAdminPassword() {
   return process.env.ADMIN_PASSWORD || DEFAULT_VAULT_PASS;
@@ -58,12 +64,20 @@ export default async function handler(req, res) {
           return res.status(401).json({ error: 'Incorrect password.' });
         }
         const rows = await sql`
-          SELECT id, name, message, video_url, created_at
+          SELECT id, name, message, video_url, (LENGTH(video_data) > 0) AS has_db_video, created_at
           FROM wishes
           ORDER BY created_at DESC
           LIMIT 500
         `;
-        return res.status(200).json({ wishes: rows });
+        const passEnc = encodeURIComponent(getAdminPassword());
+        const wishes = rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          message: r.message,
+          video_url: r.video_url || (r.has_db_video ? `/api/video?id=${r.id}&pass=${passEnc}` : ''),
+          created_at: r.created_at,
+        }));
+        return res.status(200).json({ wishes });
       }
 
       // Public homepage floating sky: text wishes only (private videos stay hidden!)
@@ -82,20 +96,26 @@ export default async function handler(req, res) {
       const name = String(body.name || '').trim().slice(0, 80);
       const message = String(body.message || '').trim().slice(0, 300);
       const videoUrl = String(body.videoUrl || '').trim().slice(0, 600);
+      const videoData = String(body.videoData || '').trim();
+      const videoMime = String(body.videoMime || '').trim().slice(0, 60);
 
       if (!name) {
         return res.status(400).json({ error: 'Please enter your name.' });
       }
-      if (!message && !videoUrl) {
+      if (!message && !videoUrl && !videoData) {
         return res.status(400).json({ error: 'Please write a wish or record a video.' });
       }
       if (videoUrl && !/^https:\/\/.+\.blob\.vercel-storage\.com\//.test(videoUrl)) {
         return res.status(400).json({ error: 'Invalid video URL.' });
       }
+      // Guard against oversized base64 payloads (~3.6MB binary max in direct DB mode)
+      if (videoData && videoData.length > 5_200_000) {
+        return res.status(413).json({ error: 'Video clip is too large. Please record a shorter clip (up to 25 seconds).' });
+      }
 
       const inserted = await sql`
-        INSERT INTO wishes (name, message, video_url)
-        VALUES (${name}, ${message}, ${videoUrl})
+        INSERT INTO wishes (name, message, video_url, video_data, video_mime)
+        VALUES (${name}, ${message}, ${videoUrl}, ${videoData}, ${videoMime})
         RETURNING id, name, message, created_at
       `;
       return res.status(201).json({ wish: inserted[0] });
@@ -113,7 +133,7 @@ export default async function handler(req, res) {
         DELETE FROM wishes WHERE id = ${id} RETURNING video_url
       `;
       if (rows[0]?.video_url && process.env.BLOB_READ_WRITE_TOKEN) {
-        try { await del(rows[0].video_url); } catch { /* ignore blob cleanup error */ }
+        try { await del(rows[0].video_url); } catch { /* ignore */ }
       }
       return res.status(200).json({ deleted: true });
     }

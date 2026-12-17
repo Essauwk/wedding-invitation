@@ -1,8 +1,22 @@
 import gsap from 'gsap';
 import { upload } from '@vercel/blob/client';
 
-const MAX_VIDEO_SECONDS = 60;
+const MAX_VIDEO_SECONDS = 30;
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
+const DIRECT_DB_MAX_BYTES = 3.2 * 1024 * 1024;
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const str = String(reader.result || '');
+      const idx = str.indexOf(',');
+      resolve(idx >= 0 ? str.slice(idx + 1) : str);
+    };
+    reader.onerror = () => reject(new Error('Failed to read video'));
+    reader.readAsDataURL(blob);
+  });
+}
 
 export function initRSVP({ onOpen, onClose, onWish }) {
   const dlg = document.getElementById('rsvp');
@@ -139,12 +153,14 @@ export function initRSVP({ onOpen, onClose, onWish }) {
     const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
     chunks = [];
     seconds = 0;
-    recTimer.textContent = '00:00 / 01:00';
+    recTimer.textContent = '00:00 / 00:30';
     livePreview.srcObject = mediaStream;
     videoActions.hidden = true;
     videoLive.hidden = false;
 
-    recorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+    const opts = { videoBitsPerSecond: 650_000, audioBitsPerSecond: 64_000 };
+    if (mimeType) opts.mimeType = mimeType;
+    recorder = new MediaRecorder(mediaStream, opts);
     recorder.ondataavailable = (ev) => {
       if (ev.data && ev.data.size > 0) chunks.push(ev.data);
     };
@@ -161,7 +177,7 @@ export function initRSVP({ onOpen, onClose, onWish }) {
       seconds += 1;
       const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
       const ss = String(seconds % 60).padStart(2, '0');
-      recTimer.textContent = `${mm}:${ss} / 01:00`;
+      recTimer.textContent = `${mm}:${ss} / 00:30`;
       if (seconds >= MAX_VIDEO_SECONDS) stopStream();
     }, 1000);
   });
@@ -191,11 +207,13 @@ export function initRSVP({ onOpen, onClose, onWish }) {
     btn.disabled = true;
     const origLabel = btn.textContent;
     let videoUrl = '';
+    let videoData = '';
+    let videoMime = '';
 
     try {
       if (selectedVideoBlob) {
         btn.textContent = 'Uploading video…';
-        // Check that Vercel Blob endpoint is reachable and configured before uploading
+        // 1. Try Vercel Blob first (for large videos if Blob is connected)
         const safeName = `wishes/${Date.now()}-${selectedVideoName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         try {
           const blobRes = await upload(safeName, selectedVideoBlob, {
@@ -203,11 +221,13 @@ export function initRSVP({ onOpen, onClose, onWish }) {
             handleUploadUrl: '/api/upload-video',
           });
           videoUrl = blobRes.url;
-        } catch (uploadErr) {
-          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-            throw new Error('Video upload works on the deployed Vercel site (not plain localhost).');
+        } catch {
+          // 2. Automatic seamless fallback: save video directly inside Neon Postgres (no Blob setup needed!)
+          if (selectedVideoBlob.size > DIRECT_DB_MAX_BYTES) {
+            throw new Error('Video is a bit too large. Please record a shorter clip (under 25 seconds).');
           }
-          throw new Error('Video upload failed — please make sure Vercel Blob Storage is created and connected in Vercel Dashboard → Storage → Blob, then redeploy.');
+          videoData = await blobToBase64(selectedVideoBlob);
+          videoMime = selectedVideoBlob.type || 'video/webm';
         }
       }
 
@@ -215,7 +235,7 @@ export function initRSVP({ onOpen, onClose, onWish }) {
       const res = await fetch('/api/wishes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, message, videoUrl }),
+        body: JSON.stringify({ name, message, videoUrl, videoData, videoMime }),
       });
 
       if (!res.ok) {

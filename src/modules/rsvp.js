@@ -10,8 +10,9 @@ function blobToBase64(blob) {
     const reader = new FileReader();
     reader.onload = () => {
       const str = String(reader.result || '');
-      const idx = str.indexOf(',');
-      resolve(idx >= 0 ? str.slice(idx + 1) : str);
+      const marker = ';base64,';
+      const idx = str.indexOf(marker);
+      resolve(idx >= 0 ? str.slice(idx + marker.length) : str);
     };
     reader.onerror = () => reject(new Error('Failed to read video'));
     reader.readAsDataURL(blob);

@@ -85,7 +85,9 @@ function render() {
             return r.json();
           })
           .then(({ videoData, videoMime }) => {
-            const bin = atob(videoData);
+            const b64Idx = String(videoData || '').indexOf('base64,');
+            const cleanB64 = (b64Idx >= 0 ? videoData.slice(b64Idx + 7) : String(videoData || '')).replace(/\s+/g, '');
+            const bin = atob(cleanB64);
             const bytes = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
             const blob = new Blob([bytes], { type: videoMime || 'video/webm' });
